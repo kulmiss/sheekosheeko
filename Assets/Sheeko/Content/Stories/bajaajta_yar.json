@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "bajaajta_yar",
+  "titleSo": "Bajaajta Yar",
+  "titleEn": "The Little Bajaaj",
+  "origin": "original",
+  "source": "Written for Sheeko Sheeko with AI help. Not a traditional tale.",
+  "review": "NEEDS NATIVE REVIEW",
+  "cover": "word_bajaaj",
+  "sticker": "bajaaj",
+  "practise": ["bajaaj", "bisad", "ri", "libaax", "maroodi"],
+  "pages": [
+    {"sky": "day", "so": "Waa subax. Bajaaj yar ayaa toosay.", "en": "It is morning. A little bajaaj woke up.", "audio": "story_bajaajta_yar_01", "emotion": "fresh, cheerful", "star": "qorrax", "objects": [{"word": "qorrax", "x": 880, "y": 96, "w": 200, "h": 200}, {"word": "bajaaj", "x": 420, "y": 220, "w": 340, "h": 340}]},
+    {"sky": "day", "so": "Bisad baa tiri: Fadlan, i qaad!", "en": "Cat said: Please take me!", "audio": "story_bajaajta_yar_02", "emotion": "sweet, asking", "star": "bisad", "thinks": "bisad", "thoughts": ["bajaaj"], "bubbleX": 430, "bubbleY": 140, "objects": [{"word": "bisad", "x": 220, "y": 280, "w": 260, "h": 260}, {"word": "bajaaj", "x": 680, "y": 210, "w": 340, "h": 340}]},
+    {"sky": "day", "so": "Ri' baa tiri: Fadlan, i qaad!", "en": "Goat said: Please take me!", "audio": "story_bajaajta_yar_03", "emotion": "eager", "star": "ri", "thinks": "ri", "thoughts": ["bajaaj"], "bubbleX": 440, "bubbleY": 100, "objects": [{"word": "ri", "x": 210, "y": 270, "w": 270, "h": 270}, {"word": "bajaaj", "x": 680, "y": 210, "w": 340, "h": 340}, {"word": "bisad", "x": 560, "y": 150, "w": 130, "h": 130}]},
+    {"sky": "day", "so": "Libaax baa yiri: Fadlan, i qaad!", "en": "Lion said: Please take me!", "audio": "story_bajaajta_yar_04", "emotion": "deep, friendly", "star": "libaax", "thinks": "libaax", "thoughts": ["bajaaj"], "bubbleX": 490, "bubbleY": 110, "objects": [{"word": "libaax", "x": 180, "y": 220, "w": 330, "h": 330}, {"word": "bajaaj", "x": 700, "y": 210, "w": 340, "h": 340}]},
+    {"sky": "day", "so": "Maroodi baa yimid. Waa weyn yahay!", "en": "Elephant came. He is so big!", "audio": "story_bajaajta_yar_05", "emotion": "surprised", "star": "maroodi", "thinks": "maroodi", "thoughts": ["bajaaj"], "bubbleX": 630, "bubbleY": 100, "objects": [{"word": "maroodi", "x": 170, "y": 130, "w": 430, "h": 430}, {"word": "bajaaj", "x": 760, "y": 280, "w": 270, "h": 270}]},
+    {"sky": "dusk", "so": "Bajaajtu way daashay. Way istaagtay.", "en": "The bajaaj was tired. It stopped.", "audio": "story_bajaajta_yar_06", "emotion": "slow, sleepy", "star": "bajaaj", "thinks": "bajaaj", "thoughts": ["sariir"], "bubbleX": 780, "bubbleY": 92, "objects": [{"word": "bajaaj", "x": 460, "y": 190, "w": 370, "h": 370}, {"word": "buur", "x": 880, "y": 250, "w": 300, "h": 300}]},
+    {"sky": "dusk", "so": "Saaxiibbadu way riixeen. Kow, laba, saddex!", "en": "The friends pushed. One, two, three!", "audio": "story_bajaajta_yar_07", "emotion": "strong, counting", "star": "maroodi", "objects": [{"word": "maroodi", "x": 60, "y": 220, "w": 310, "h": 310}, {"word": "libaax", "x": 340, "y": 310, "w": 220, "h": 220}, {"word": "ri", "x": 540, "y": 330, "w": 210, "h": 210}, {"word": "bajaaj", "x": 780, "y": 260, "w": 290, "h": 290}]},
+    {"sky": "dusk", "so": "Waxay gaareen guriga Ayeeyo.", "en": "They reached Grandma's house.", "audio": "story_bajaajta_yar_08", "emotion": "relieved, happy", "star": "aqal", "objects": [{"word": "aqal", "x": 160, "y": 190, "w": 360, "h": 330}, {"word": "ayeeyo", "x": 560, "y": 210, "w": 264, "h": 330, "art": "ayeeyo"}, {"word": "bajaaj", "x": 870, "y": 290, "w": 260, "h": 260, "flip": true}]},
+    {"sky": "dusk", "so": "Ayeeyo canjeero ayay siisay.", "en": "Grandma gave them flatbread.", "audio": "story_bajaajta_yar_09", "emotion": "warm", "star": "canjeero", "objects": [{"word": "ayeeyo", "x": 150, "y": 190, "w": 288, "h": 360, "art": "ayeeyo"}, {"word": "canjeero", "x": 480, "y": 350, "w": 200, "h": 200}, {"word": "bisad", "x": 730, "y": 340, "w": 200, "h": 200}, {"word": "libaax", "x": 930, "y": 300, "w": 240, "h": 240}]},
+    {"sky": "night", "so": "Habeen wanaagsan, bajaaj yar!", "en": "Good night, little bajaaj!", "audio": "story_bajaajta_yar_10", "emotion": "quiet, sleepy", "star": "dayax", "objects": [{"word": "dayax", "x": 860, "y": 90, "w": 200, "h": 200}, {"word": "bajaaj", "x": 420, "y": 250, "w": 300, "h": 300}]}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "canjeerada_ayeeyo",
+  "titleSo": "Canjeerada Ayeeyo",
+  "titleEn": "Grandma's Flatbread",
+  "origin": "original",
+  "source": "Written for Sheeko Sheeko with AI help. Not a traditional tale.",
+  "review": "NEEDS NATIVE REVIEW",
+  "cover": "word_canjeero",
+  "sticker": "canjeero",
+  "practise": ["ayeeyo", "hooyo", "aabbe", "canjeero", "caano"],
+  "pages": [
+    {"sky": "day", "so": "Waa subax. Ayeeyo way kacday.", "en": "It is morning. Grandma got up.", "audio": "story_canjeerada_ayeeyo_01", "emotion": "fresh, cheerful", "star": "qorrax", "objects": [{"word": "qorrax", "x": 900, "y": 96, "w": 200, "h": 200}, {"word": "aqal", "x": 560, "y": 250, "w": 330, "h": 300}, {"word": "ayeeyo", "x": 250, "y": 190, "w": 288, "h": 360, "art": "ayeeyo"}]},
+    {"sky": "day", "so": "Ayeeyo waxay samaynaysaa canjeero.", "en": "Grandma is making flatbread.", "audio": "story_canjeerada_ayeeyo_02", "emotion": "warm", "star": "dab", "objects": [{"word": "ayeeyo", "x": 210, "y": 170, "w": 304, "h": 380, "art": "ayeeyo"}, {"word": "dab", "x": 610, "y": 350, "w": 200, "h": 200}, {"word": "canjeero", "x": 870, "y": 330, "w": 220, "h": 220}]},
+    {"sky": "day", "so": "Hooyo caano ayay keentay.", "en": "Mother brought milk.", "audio": "story_canjeerada_ayeeyo_03", "emotion": "warm", "star": "caano", "objects": [{"word": "hooyo", "x": 290, "y": 220, "w": 330, "h": 330}, {"word": "caano", "x": 720, "y": 310, "w": 240, "h": 240}]},
+    {"sky": "day", "so": "Aabbe malab ayuu keenay.", "en": "Father brought honey.", "audio": "story_canjeerada_ayeeyo_04", "emotion": "warm", "star": "malab", "objects": [{"word": "aabbe", "x": 650, "y": 220, "w": 330, "h": 330}, {"word": "malab", "x": 330, "y": 310, "w": 240, "h": 240}]},
+    {"sky": "day", "so": "Awoowe ukun ayuu keenay. Kow, laba, saddex!", "en": "Grandfather brought eggs. One, two, three!", "audio": "story_canjeerada_ayeeyo_05", "emotion": "counting, playful", "star": "ukun", "objects": [{"word": "awoowe", "x": 200, "y": 220, "w": 330, "h": 330}, {"word": "ukun", "x": 600, "y": 350, "w": 180, "h": 180}, {"word": "ukun", "x": 780, "y": 350, "w": 180, "h": 180}, {"word": "ukun", "x": 960, "y": 350, "w": 180, "h": 180}]},
+    {"sky": "day", "so": "Ilmuhu wuu ooyay. Muxuu rabaa?", "en": "The baby cried. What does he want?", "audio": "story_canjeerada_ayeeyo_06", "emotion": "worried, gentle", "star": "ilmo", "objects": [{"word": "ilmo", "x": 500, "y": 220, "w": 330, "h": 330}, {"word": "hooyo", "x": 180, "y": 250, "w": 300, "h": 300}, {"word": "aabbe", "x": 850, "y": 250, "w": 300, "h": 300}]},
+    {"sky": "day", "so": "Ilmuhu canjeero ayuu rabaa!", "en": "The baby wants flatbread!", "audio": "story_canjeerada_ayeeyo_07", "emotion": "surprised, laughing", "star": "canjeero", "thinks": "ilmo", "thoughts": ["canjeero"], "bubbleX": 600, "bubbleY": 92, "objects": [{"word": "ilmo", "x": 330, "y": 210, "w": 340, "h": 340}, {"word": "canjeero", "x": 740, "y": 300, "w": 250, "h": 250}]},
+    {"sky": "dusk", "so": "Qoyska oo dhan way wada cuneen.", "en": "The whole family ate together.", "audio": "story_canjeerada_ayeeyo_08", "emotion": "happy, full", "star": "walaal", "objects": [{"word": "hooyo", "x": 150, "y": 280, "w": 265, "h": 265}, {"word": "aabbe", "x": 385, "y": 280, "w": 265, "h": 265}, {"word": "ilmo", "x": 640, "y": 310, "w": 235, "h": 235}, {"word": "walaal", "x": 880, "y": 280, "w": 265, "h": 265}]},
+    {"sky": "dusk", "so": "Mahadsanid, Ayeeyo! Aad bay u macaan tahay.", "en": "Thank you, Grandma! It is so tasty.", "audio": "story_canjeerada_ayeeyo_09", "emotion": "grateful, cosy", "star": "ayeeyo", "objects": [{"word": "ayeeyo", "x": 480, "y": 150, "w": 320, "h": 400, "art": "ayeeyo"}, {"word": "canjeero", "x": 850, "y": 340, "w": 200, "h": 200}, {"word": "bisad", "x": 250, "y": 340, "w": 205, "h": 205}]}
+  ]
+}

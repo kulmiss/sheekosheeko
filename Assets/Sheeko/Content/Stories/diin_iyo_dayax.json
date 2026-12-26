@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "diin_iyo_dayax",
+  "titleSo": "Diinka iyo Dayaxa",
+  "titleEn": "The Tortoise and the Moon",
+  "origin": "original",
+  "source": "Written for the Sheeko Sheeko design as a stand-in. Not a traditional tale.",
+  "review": "NEEDS NATIVE REVIEW",
+  "cover": "word_diin",
+  "sticker": "geel",
+  "practise": ["diin", "geel", "shimbir", "biyo", "bisad"],
+  "pages": [
+    {"sky": "night", "so": "Waa habeen. Dayaxu waa weyn yahay.", "en": "It is night. The moon is big.", "audio": "story_diin_iyo_dayax_01", "emotion": "calm, quiet", "star": "dayax", "starX": 0.73, "starY": 0.24, "objects": [{"word": "dayax", "x": 760, "y": 30, "w": 300, "h": 300}, {"word": "diin", "x": 250, "y": 356, "w": 190, "h": 190}]},
+    {"sky": "night", "so": "Diin yar ayaa dayaxa arkay.", "en": "A little tortoise saw the moon.", "audio": "story_diin_iyo_dayax_02", "emotion": "wonder", "star": "diin", "objects": [{"word": "dayax", "x": 900, "y": 40, "w": 210, "h": 210}, {"word": "diin", "x": 360, "y": 250, "w": 310, "h": 310}]},
+    {"sky": "night", "so": "Diinku wuxuu yiri: Waan rabaa dayaxa!", "en": "The tortoise said: I want the moon!", "audio": "story_diin_iyo_dayax_03", "emotion": "longing, sweet", "star": "bisad", "thinks": "diin", "thoughts": ["dayax"], "bubbleX": 520, "bubbleY": 92, "objects": [{"word": "dayax", "x": 960, "y": 20, "w": 170, "h": 170}, {"word": "diin", "x": 250, "y": 220, "w": 350, "h": 350}, {"word": "bisad", "x": 760, "y": 350, "w": 190, "h": 190}]},
+    {"sky": "night", "so": "Wuxuu u tagay geela. Geelow, i caawi!", "en": "He went to the camel. Camel, help me!", "audio": "story_diin_iyo_dayax_04", "emotion": "hopeful", "star": "geel", "thinks": "diin", "thoughts": ["dayax"], "bubbleX": 400, "bubbleY": 180, "objects": [{"word": "dayax", "x": 120, "y": 30, "w": 150, "h": 150}, {"word": "geel", "x": 640, "y": 150, "w": 410, "h": 410, "flip": true}, {"word": "diin", "x": 260, "y": 350, "w": 210, "h": 210}]},
+    {"sky": "night", "so": "Geelu waa dheer yahay, laakiin dayaxu waa fog yahay.", "en": "The camel is tall, but the moon is far.", "audio": "story_diin_iyo_dayax_05", "emotion": "gentle", "star": "geel", "objects": [{"word": "dayax", "x": 960, "y": 16, "w": 150, "h": 150}, {"word": "geel", "x": 420, "y": 130, "w": 430, "h": 430}, {"word": "diin", "x": 220, "y": 372, "w": 180, "h": 180}]},
+    {"sky": "night", "so": "Shimbirtu way duushay, laakiin dayaxu waa fog yahay.", "en": "The bird flew, but the moon is far.", "audio": "story_diin_iyo_dayax_06", "emotion": "light, playful", "star": "shimbir", "objects": [{"word": "dayax", "x": 930, "y": 20, "w": 170, "h": 170}, {"word": "shimbir", "x": 520, "y": 100, "w": 230, "h": 230}, {"word": "geel", "x": 120, "y": 250, "w": 300, "h": 300}, {"word": "diin", "x": 800, "y": 390, "w": 170, "h": 170, "flip": true}]},
+    {"sky": "night", "so": "Diinku biyo ayuu arkay. Dayaxu waa ku jiraa biyaha!", "en": "The tortoise saw water. The moon is in the water!", "audio": "story_diin_iyo_dayax_07", "emotion": "surprised, delighted", "star": "biyo", "objects": [{"word": "dayax", "x": 860, "y": 16, "w": 170, "h": 170}, {"word": "biyo", "x": 610, "y": 410, "w": 480, "h": 144, "art": "pond"}, {"word": "diin", "x": 330, "y": 300, "w": 260, "h": 260}]},
+    {"sky": "dusk", "so": "Saaxiibbadu way qosleen. Habeen wanaagsan, dayax!", "en": "The friends laughed. Good night, moon!", "audio": "story_diin_iyo_dayax_08", "emotion": "warm, sleepy", "star": "dayax", "starX": 0.73, "starY": 0.24, "objects": [{"word": "dayax", "x": 545, "y": 76, "w": 190, "h": 190}, {"word": "geel", "x": 120, "y": 190, "w": 330, "h": 330}, {"word": "diin", "x": 490, "y": 350, "w": 220, "h": 220}, {"word": "shimbir", "x": 740, "y": 300, "w": 190, "h": 190, "flip": true}, {"word": "bisad", "x": 940, "y": 300, "w": 210, "h": 210}]}
+  ]
+}

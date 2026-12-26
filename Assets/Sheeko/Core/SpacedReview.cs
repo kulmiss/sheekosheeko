@@ -1,0 +1,59 @@
+using System;
+
+namespace Sheeko.Core
+{
+    /// <summary>
+    /// Decides when a word comes back. A right answer on or after the due day moves it up one box; a miss moves it down one box
+    /// and brings it back the same day. Extra practice on the same day never moves it up, so a child cannot rush through.
+    /// </summary>
+    public sealed class SpacedReview
+    {
+        static readonly int[] DaysUntilNext = { 0, 1, 2, 4, 7, 14 };
+        public const int TopBox = 5;
+
+        readonly IClock _clock;
+        public SpacedReview(IClock clock) { _clock = clock; }
+
+        /// <summary>The child met the word by tapping it or being shown it.</summary>
+        public void Meet(Profile profile, string wordId)
+        {
+            var r = profile.Word(wordId);
+            if (r.Seen < int.MaxValue) r.Seen++;
+            if (r.Seen == 1 && !r.Answered) r.Due = _clock.Today;
+            r.Last = _clock.Today;
+        }
+
+        /// <summary>The result of one game question. firstTry is false when the child needed another go.</summary>
+        public void Answer(Profile profile, string wordId, bool firstTry)
+        {
+            var r = profile.Word(wordId);
+            var today = _clock.Today;
+            r.Seen = Math.Max(1, r.Seen);
+            if (firstTry)
+            {
+                if (IsDue(r))
+                {
+                    r.Box = Math.Min(TopBox, r.Box + 1);
+                    r.Due = today + DaysUntilNext[r.Box];
+                }
+                r.Right++;
+                r.Weak = false;
+            }
+            else
+            {
+                r.Box = Math.Max(0, r.Box - 1);
+                r.Due = today;
+                r.Missed++;
+                r.Weak = true;
+            }
+            r.Last = today;
+        }
+
+        public bool IsDue(WordRecord r)
+        {
+            // if the device clock was moved back, a word must not vanish until that far-off day comes round again
+            if (r.Last > _clock.Today) return true;
+            return r.Due <= _clock.Today;
+        }
+    }
+}
