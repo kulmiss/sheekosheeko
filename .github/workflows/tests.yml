@@ -1,0 +1,28 @@
+# Runs without Unity, so it needs no licence or secrets.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Learning code and content tests
+        run: dotnet test Tools/dotnet/Core.Tests.csproj
+      - name: Build the simulator
+        run: dotnet build Tools/preview
+      - name: Play at random
+        run: |
+          set -o pipefail
+          dotnet run --no-build --project Tools/preview -- monkey 10000 1 | tail -n 5
+          SHEEKO_VOICES=1 dotnet run --no-build --project Tools/preview -- monkey 10000 2 | tail -n 5
