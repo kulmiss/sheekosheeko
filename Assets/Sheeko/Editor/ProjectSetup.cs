@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Android;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
@@ -121,9 +122,36 @@ namespace Sheeko.EditorTools
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(Folders.Root + "/Art/Icon/app_icon.png");
             PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+            SetUpAndroidIcon();
 
             // no usage statistics may leave a child's device
             Change("ProjectSettings/ProjectSettings.asset", "submitAnalytics", p => p.boolValue = false, p => p.boolValue);
+        }
+
+        /// <summary>
+        /// Android 8 and later cut their own shape out of a two-layer icon, and Unity's logo is shown when there is none.
+        /// The icon is made smaller, so the shape does not cut the camel, and its edges are stretched to fill the rest.
+        /// </summary>
+        static void SetUpAndroidIcon()
+        {
+            const string from = Folders.Root + "/Art/Icon/app_icon.png", to = Folders.Root + "/Art/Icon/app_icon_android.png";
+            const int size = 1024;
+            const float scale = 0.78f;
+            var source = new Texture2D(2, 2) { wrapMode = TextureWrapMode.Clamp };
+            source.LoadImage(File.ReadAllBytes(from));
+            var picture = new Texture2D(size, size, TextureFormat.RGB24, false);
+            for (var y = 0; y < size; y++)
+                for (var x = 0; x < size; x++)
+                    picture.SetPixel(x, y, source.GetPixelBilinear(((x + 0.5f) / size - 0.5f) / scale + 0.5f, ((y + 0.5f) / size - 0.5f) / scale + 0.5f));
+            File.WriteAllBytes(to, picture.EncodeToPNG());
+            Object.DestroyImmediate(source);
+            Object.DestroyImmediate(picture);
+            AssetDatabase.ImportAsset(to);
+
+            var layer = AssetDatabase.LoadAssetAtPath<Texture2D>(to);
+            var icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive);
+            foreach (var i in icons) i.SetTextures(layer, layer, null); // behind, in front, and no one-colour version
+            PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive, icons);
         }
 
         /// <summary>Returns true when Unity must restart.</summary>
