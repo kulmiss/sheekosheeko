@@ -444,6 +444,16 @@ namespace Sheeko.Core.Tests
         }
 
         [Test]
+        public void StickersTheAppNoLongerKnowsAreDropped()
+        {
+            _child.Stickers.Add("a sticker that was removed");
+            var had = _child.Stickers.Count;
+            CampRules.Sort(_child, _pack);
+            Assert.AreEqual(had - 1, _child.Stickers.Count);
+            Assert.IsTrue(_child.Stickers.TrueForAll(_pack.HasSticker));
+        }
+
+        [Test]
         public void ProgressCountsWhatWasDone()
         {
             Assert.AreEqual(0, Progress.Met(_child, _pack));

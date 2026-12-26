@@ -111,6 +111,12 @@ namespace Sheeko.App
             StopShowing();
             Rect.SetAsLastSibling();
             var way = middle - _home;
+            if (_motion.Less)
+            {
+                At(way);
+                _show = _motion.After(1.2f, () => { if (Body != null) At(Vector2.zero); });
+                return;
+            }
             // there, a short rest, and back
             _show = _motion.Play(2.2f, t => { if (Body != null) At(way * Ease.InOut(Mathf.Clamp(Mathf.Min(t, 1 - t) / 0.42f, 0, 1))); }, Ease.Linear);
         }

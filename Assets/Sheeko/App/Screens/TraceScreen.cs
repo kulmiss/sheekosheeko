@@ -137,11 +137,14 @@ namespace Sheeko.App
             if (sticker)
             {
                 _leaving = true;
-                Motion.After(1.7f, () => Reward("ashuun", () => App.Open<TraceScreen>()));
+                Motion.After(1.7f, Leave);
             }
             else Idle.Add(_next.Body, Idle.Kind.Pulse, 1.2f);
         }
 
-        public override void Back() { App.Open<GamesScreen>(); }
+        void Leave() { Reward("ashuun", () => App.Open<TraceScreen>()); }
+
+        // an earned sticker is given even when the child leaves at once
+        public override void Back() { if (_leaving) Leave(); else App.Open<GamesScreen>(); }
     }
 }

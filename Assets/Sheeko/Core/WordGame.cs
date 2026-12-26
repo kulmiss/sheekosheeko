@@ -69,21 +69,25 @@ namespace Sheeko.Core
             if (r == null || r.Solved || r.Missed.Contains(wordId) || !r.Options.Exists(w => w.Id == wordId)) return Choice.Ignored;
             if (wordId != r.Target.Id)
             {
-                if (r.Missed.Count == 0) { _review.Answer(_profile, r.Target.Id, false); Adapt(false); }
+                if (r.Missed.Count == 0) { Record(r, false); Adapt(false); }
                 r.Missed.Add(wordId);
                 return Choice.TryAgain;
             }
             r.Solved = true;
             if (r.Missed.Count == 0)
             {
-                // finding the same picture again does not show that the word is known
-                if (!r.Helped) _review.Answer(_profile, r.Target.Id, true);
+                Record(r, true);
                 Adapt(true);
             }
             Reached++;
             return Choice.Right;
         }
 
+        void Record(WordRound r, bool firstTry)
+        {
+            if (r.Helped) _review.AnswerWithHelp(_profile, r.Target.Id, firstTry);
+            else _review.Answer(_profile, r.Target.Id, firstTry);
+        }
 
         void Adapt(bool firstTry)
         {

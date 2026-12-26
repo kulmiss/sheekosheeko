@@ -32,6 +32,7 @@ namespace Sheeko.Core
         /// <summary>What stands nearer is drawn later. Stickers the app no longer knows are dropped.</summary>
         public static void Sort(Profile p, ContentPack content)
         {
+            p.Stickers.RemoveAll(id => !content.HasSticker(id));
             p.Camp.RemoveAll(c => !content.HasSticker(c.Sticker));
             float Feet(CampItem c) => c.Y + content.Sticker(c.Sticker).Size;
             var order = new List<CampItem>(p.Camp);

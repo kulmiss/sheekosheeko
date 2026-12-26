@@ -135,6 +135,8 @@ namespace Sheeko.App
             var room = t.rectTransform.sizeDelta.x;
             var wide = t.preferredWidth;
             if (wide > room && wide > 0) t.fontSize = Mathf.Max(10, Mathf.FloorToInt(size * room / wide));
+            // letters do not shrink evenly
+            while (t.fontSize > 10 && t.preferredWidth > room) t.fontSize--;
         }
 
         /// <summary>A Somali line with its English meaning under it. The English is left out when a parent turns it off.</summary>

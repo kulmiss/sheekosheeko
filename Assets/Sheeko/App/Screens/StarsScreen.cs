@@ -62,7 +62,12 @@ namespace Sheeko.App
         }
 
         /// <summary>The next star glows a little.</summary>
-        void Hint() { if (!_game.PictureDone) Idle.Add(_stars[_game.Count], Idle.Kind.Pulse, 1.4f); }
+        void Hint()
+        {
+            if (_game.PictureDone) return;
+            _stars[_game.Count].color = Color.white; // still shows with less movement
+            Idle.Add(_stars[_game.Count], Idle.Kind.Pulse, 1.4f);
+        }
 
         void Tap(int star)
         {
@@ -81,7 +86,7 @@ namespace Sheeko.App
             var n = _game.Number;
             App.Sound.Say(n.Audio);
             _stars[star].color = Color.white;
-            foreach (var idle in _stars[star].GetComponents<Idle>()) Destroy(idle);
+            foreach (var idle in _stars[star].GetComponents<Idle>()) { idle.enabled = false; Destroy(idle); }
             _stars[star].rectTransform.localScale = Vector3.one;
             var p = Place(_game.Picture.Points[star]);
             _line.Points.Add(p);

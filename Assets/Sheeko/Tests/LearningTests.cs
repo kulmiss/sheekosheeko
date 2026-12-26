@@ -135,6 +135,27 @@ namespace Sheeko.Core.Tests
         }
 
         [Test]
+        public void AMissedWordDoesNotComeBackForeverWithoutRecordings()
+        {
+            var last = new Dictionary<string, int>();
+            for (var day = 0; day < 200; day++, _clock.Today++)
+            {
+                var g = new WordGame(_child, Picker(day), _review, null, w => true);
+                while (!g.Finished)
+                {
+                    var r = g.NextRound();
+                    // the first time a word comes, the child taps another picture first
+                    if (last.TryAdd(r.Target.Id, day)) g.Choose(r.Options.Find(o => o != r.Target).Id);
+                    last[r.Target.Id] = day;
+                    g.Choose(r.Target.Id);
+                }
+            }
+            Assert.AreEqual(_pack.GameWords.Count, last.Count, "words that were asked");
+            Assert.LessOrEqual(_pack.GameWords.Count(w => _child.Word(w.Id).Weak), 5);
+            Assert.GreaterOrEqual(last.Values.Min(), 100, "a word was forgotten");
+        }
+
+        [Test]
         public void ThousandsOfRandomGamesAlwaysFinish()
         {
             var random = new Random(7);

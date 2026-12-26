@@ -278,6 +278,7 @@ namespace Sheeko.App
         void StopPulse()
         {
             if (_nextPulse == null) return;
+            _nextPulse.enabled = false; // Destroy waits, and one more beat would leave the button too large
             Destroy(_nextPulse);
             _nextPulse = null;
             _next.transform.localScale = Vector3.one;

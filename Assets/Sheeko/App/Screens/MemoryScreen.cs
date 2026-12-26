@@ -72,7 +72,9 @@ namespace Sheeko.App
                     break;
                 case FlipResult.Pair:
                     Motion.After(0.35f, () => ShowPair(_game.Cards[i].Word));
-                    if (_game.Finished) Motion.After(2.4f, () => Reward("yaxaas", () => App.Open<MemoryScreen>()));
+                    if (!_game.Finished) break;
+                    App.SaveSoon();
+                    Motion.After(2.4f, () => Reward("yaxaas", () => App.Open<MemoryScreen>()));
                     break;
             }
         }

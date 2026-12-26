@@ -494,7 +494,7 @@ namespace Sheeko.EditorTools
             var clip = _library.Clip(Page.Audio);
             if (clip == null)
             {
-                EditorGUILayout.HelpBox("No recording yet. Put " + Page.Audio + ".wav in " + Folders.Root + "/Audio/Voice. Until then the words light up at reading speed.", MessageType.Info);
+                EditorGUILayout.HelpBox("No recording yet. Put " + Page.Audio + ".wav in " + Folders.Root + "/Audio/Voice. Until then the pictures act by themselves.", MessageType.Info);
                 return;
             }
             EditorGUILayout.BeginHorizontal();

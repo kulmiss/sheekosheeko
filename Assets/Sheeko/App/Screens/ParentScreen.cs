@@ -11,7 +11,7 @@ namespace Sheeko.App
         static readonly string[] Tabs = { "progress", "storyHelp", "settings", "about" };
         static readonly Color Track = Palette.Hex(0xe9e4ee);
 
-        /// <summary>Where "back" goes.</summary>
+        /// <summary>Where "back" goes. After choosing or deleting a child it goes to "Who is playing?", so nobody plays on as another child.</summary>
         public bool FromHome;
 
         RectTransform _page;
@@ -70,7 +70,7 @@ namespace Sheeko.App
             {
                 var p = all[i];
                 var x = Left + i * 292;
-                var b = Ui.Button(_page, "child " + i, x, 26, 280, 84, () => { App.ChooseChild(p); Show(0); }, "tick");
+                var b = Ui.Button(_page, "child " + i, x, 26, 280, 84, () => { if (p != child) FromHome = false; App.ChooseChild(p); Show(0); }, "tick");
                 b.GetComponent<HitArea>().raycastPadding = Vector4.zero;
                 Ui.Box(b.Body, p == child ? Palette.Gold : Track, 0, 0, 280, 84, 26);
                 Ui.Drawing(b.Body, p.Avatar, 10, 8, 68, 68);
@@ -190,7 +190,7 @@ namespace Sheeko.App
         void Delete()
         {
             // two taps, because there is no way back
-            if (_sure) App.DeleteChild();
+            if (_sure) { App.DeleteChild(); FromHome = false; }
             _sure = !_sure;
             Show(2);
         }

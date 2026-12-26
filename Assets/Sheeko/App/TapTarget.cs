@@ -33,7 +33,13 @@ namespace Sheeko.App
             Tapped?.Invoke();
         }
 
-        void OnDisable() { _finger = int.MinValue; _squash = 0; }
+        void OnDisable()
+        {
+            _finger = int.MinValue;
+            if (_squash <= 0) return;
+            _squash = 0;
+            if (Body != null) Apply(); // or it would come back a little too small
+        }
 
         void Update()
         {

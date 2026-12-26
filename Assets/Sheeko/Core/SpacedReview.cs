@@ -49,6 +49,21 @@ namespace Sheeko.Core
             r.Last = today;
         }
 
+        /// <summary>
+        /// The child found a picture that stood beside the question. It does not show that the word is known, so nothing moves up,
+        /// but a word that was missed stops coming first.
+        /// </summary>
+        public void AnswerWithHelp(Profile profile, string wordId, bool firstTry)
+        {
+            var r = profile.Word(wordId);
+            var today = _clock.Today;
+            r.Seen = Math.Max(1, r.Seen);
+            // a word asked with its recording earlier still takes its turn
+            if (firstTry && r.Answered && IsDue(r)) r.Due = today + DaysUntilNext[Math.Max(1, r.Box)];
+            r.Weak = !firstTry;
+            r.Last = today;
+        }
+
         public bool IsDue(WordRecord r)
         {
             // if the device clock was moved back, a word must not vanish until that far-off day comes round again

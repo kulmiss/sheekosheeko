@@ -267,6 +267,7 @@ namespace Sheeko.App
         /// <summary>Gives a sticker and shows it. again starts the same thing once more.</summary>
         protected void Reward(string preferredSticker, Action again)
         {
+            if (App.ChangingScreen) return; // or a sticker would be given and never shown
             var sticker = Rewards.Give(App.Child, App.Content, preferredSticker);
             App.SaveSoon();
             App.Open<RewardScreen>(s => { s.Sticker = sticker; s.Again = again; });
