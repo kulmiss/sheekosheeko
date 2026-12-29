@@ -17,6 +17,7 @@ namespace Sheeko.App
         RectTransform _page;
         int _tab, _story;
         bool _sure;
+        float _sureFrom;
 
         protected override void Build()
         {
@@ -190,6 +191,8 @@ namespace Sheeko.App
         void Delete()
         {
             // two taps, because there is no way back
+            if (_sure && Time.unscaledTime < _sureFrom) return; // a quick double tap is not an answer
+            _sureFrom = Time.unscaledTime + 0.8f;
             if (_sure) { App.DeleteChild(); FromHome = false; }
             _sure = !_sure;
             Show(2);

@@ -30,7 +30,7 @@ namespace Sheeko.Core
                 var j = random.Next(i + 1);
                 (Names[i], Names[j]) = (Names[j], Names[i]);
             }
-            foreach (var w in Pictures) _review.Meet(profile, w.Id);
+            foreach (var w in Pictures) _review.Play(profile, w.Id);
         }
 
         /// <summary>What is picked now, or null.</summary>

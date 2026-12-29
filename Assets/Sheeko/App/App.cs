@@ -143,7 +143,7 @@ namespace Sheeko.App
                 _saveIn -= Time.unscaledDeltaTime;
                 if (_saveIn < 0) SaveNow();
             }
-            if (BackPressed() && _screen != null && !ChangingScreen) _screen.Back();
+            if (BackPressed() && _screen != null && !ChangingScreen) _screen.Leave();
         }
 
         void LateUpdate()
@@ -245,13 +245,28 @@ namespace Sheeko.App
 
         protected abstract void Build();
 
-        /// <summary>The back button on the screen and on the phone.</summary>
+        /// <summary>Goes to the screen before this one.</summary>
         public abstract void Back();
+
+        Action _owed;
+
+        /// <summary>The back button on the screen and on the phone. A child who leaves a finished game at once still gets the sticker.</summary>
+        internal void Leave() { if (_owed != null) _owed(); else Back(); }
+
+        /// <summary>The game is finished, so the sticker is certain from now on.</summary>
+        protected void Owe(string preferredSticker, Action again) { _owed = () => Reward(preferredSticker, again); }
+
+        /// <summary>Gives the sticker after a moment to look at the finished game.</summary>
+        protected void RewardSoon(float seconds, string preferredSticker, Action again)
+        {
+            Owe(preferredSticker, again);
+            Motion.After(seconds, Leave);
+        }
 
         /// <summary>The sound button, and a back button unless this is the first screen. Call it last, so they are on top.</summary>
         protected void AddBar(string backIcon)
         {
-            if (backIcon != null) Ui.RoundButton(Root, backIcon, 24, 24, 96, 84, Palette.Cream, Palette.Ink, Back);
+            if (backIcon != null) Ui.RoundButton(Root, backIcon, 24, 24, 96, 84, Palette.Cream, Palette.Ink, Leave);
             TapTarget sound = null;
             sound = Ui.RoundButton(Root, SoundIcon(), 1160, 24, 96, 84, Palette.Cream, Palette.Ink, () =>
             {

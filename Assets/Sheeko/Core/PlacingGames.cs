@@ -23,7 +23,7 @@ namespace Sheeko.Core
             _size = PicturesAtSize[profile.SizeOf(Id)];
             var words = picker.Targets(profile, Rounds * _size, Clear(picker, content));
             if (words.Count < Rounds * _size) throw new DataException("The shadow game needs " + Rounds * _size + " pictures with a clear shape.");
-            foreach (var w in words) review.Meet(profile, w.Id);
+            foreach (var w in words) review.Play(profile, w.Id);
             _words = new Queue<Word>(words);
             Deal();
         }
@@ -127,7 +127,7 @@ namespace Sheeko.Core
             Pictures.AddRange(_picker.Targets(_profile, first, w => w.Category == a.Id && w.Art != a.Art && w.NotWith != b.Id));
             Pictures.AddRange(_picker.Targets(_profile, Things - first, w => w.Category == b.Id && w.Art != b.Art && w.NotWith != a.Id));
             _picker.Shuffle(Pictures);
-            foreach (var w in Pictures) _review.Meet(_profile, w.Id);
+            foreach (var w in Pictures) _review.Play(_profile, w.Id);
         }
     }
 

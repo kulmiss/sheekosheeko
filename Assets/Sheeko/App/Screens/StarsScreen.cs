@@ -95,8 +95,9 @@ namespace Sheeko.App
             _digit.text = _game.Count.ToString();
             _number.Set(n.Somali, n.English);
             Ui.PopIn(Motion, _digit.rectTransform);
-            if (result == StarResult.PictureDone) Motion.After(1.1f, Reveal);
-            else Hint();
+            if (result != StarResult.PictureDone) { Hint(); return; }
+            Motion.After(1.1f, Reveal);
+            if (_game.IsLast) Owe("nal", () => App.Open<StarsScreen>());
         }
 
         void Reveal()
@@ -120,7 +121,7 @@ namespace Sheeko.App
         void Next()
         {
             if (_game.Next()) ShowPicture();
-            else Reward("nal", () => App.Open<StarsScreen>());
+            else Leave();
         }
 
         static void Clear(RectTransform parent) { foreach (Transform t in parent) { t.gameObject.SetActive(false); Destroy(t.gameObject); } }

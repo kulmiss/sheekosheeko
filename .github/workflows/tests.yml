@@ -25,4 +25,5 @@ jobs:
         run: |
           set -o pipefail
           dotnet run --no-build --project Tools/preview -- monkey 10000 1 | tail -n 5
+          dotnet run --no-build --project Tools/preview -- check
           SHEEKO_VOICES=1 dotnet run --no-build --project Tools/preview -- monkey 10000 2 | tail -n 5

@@ -177,6 +177,40 @@ namespace Sheeko.Core.Tests
         }
 
         [Test]
+        public void AnAbsurdNumberInTheCampDoesNotStopSaving()
+        {
+            var text = SaveFormat.Write(Sample()).Replace("770.5", "1e300");
+            StringAssert.Contains("1e300", text);
+            Assert.DoesNotThrow(() => SaveFormat.Write(SaveFormat.Read(text)));
+        }
+
+        [Test]
+        public void ASaveWithAnyPartBrokenOpensOrIsRefusedButNeverCrashes()
+        {
+            var good = SaveFormat.Write(Sample());
+            var random = new Random(5);
+            const string signs = "{}[]\":,0123456789.-eE+truefalsn\\ \u0000x";
+            for (var i = 0; i < 20000; i++)
+            {
+                var text = new System.Text.StringBuilder(good);
+                for (var n = 1 + random.Next(3); n > 0; n--)
+                {
+                    var at = random.Next(text.Length - 1);
+                    switch (random.Next(3))
+                    {
+                        case 0: text[at] = signs[random.Next(signs.Length)]; break;
+                        case 1: text.Remove(at, Math.Min(random.Next(1, 30), text.Length - at - 1)); break;
+                        default: text.Insert(at, signs[random.Next(signs.Length)]); break;
+                    }
+                }
+                SaveData d;
+                try { d = SaveFormat.Read(text.ToString()); }
+                catch (DataException) { continue; }
+                Assert.DoesNotThrow(() => SaveFormat.Read(SaveFormat.Write(d)), text.ToString());
+            }
+        }
+
+        [Test]
         public void DeletingAChildLeavesNoCopyBehind()
         {
             var d = Sample();

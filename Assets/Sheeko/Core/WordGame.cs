@@ -59,7 +59,7 @@ namespace Sheeko.Core
             var target = _targets[Reached];
             var level = _profile.Level;
             Round = new WordRound { Target = target, Options = _picker.Options(target, _choices[level], level == TopLevel), IsNewWord = !_profile.Knows(target.Id), Helped = _silent != null && _silent(target) };
-            _review.Meet(_profile, target.Id);
+            _review.Play(_profile, target.Id);
             return Round;
         }
 

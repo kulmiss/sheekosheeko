@@ -14,6 +14,9 @@ namespace Sheeko.App
         readonly List<GameObject> _books = new List<GameObject>();
         int _page;
 
+        /// <summary>The story the child comes from, so the shelf opens where it stands.</summary>
+        [System.NonSerialized] public Story From;
+
         protected override void Build()
         {
             Land.Create(Root, Motion, "dusk");
@@ -23,6 +26,7 @@ namespace Sheeko.App
                 Ui.RoundButton(Root, "icon_back", 20, 340, 80, 100, Palette.Cream, Palette.Ink, () => Turn(-1), "page");
                 Ui.RoundButton(Root, "icon_next", 1180, 340, 80, 100, Palette.Cream, Palette.Ink, () => Turn(1), "page");
             }
+            if (From != null) _page = App.Content.Stories.IndexOf(From) / PerPage;
             ShowPage();
             AddBar("icon_home");
         }

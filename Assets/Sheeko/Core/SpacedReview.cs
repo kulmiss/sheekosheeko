@@ -19,8 +19,17 @@ namespace Sheeko.Core
         {
             var r = profile.Word(wordId);
             if (r.Seen < int.MaxValue) r.Seen++;
-            if (r.Seen == 1 && !r.Answered) r.Due = _clock.Today;
+            // the same when the device clock was moved back: IsDue looks at the day of the last meeting, and that is today from now on
+            if ((r.Seen == 1 && !r.Answered) || r.Last > _clock.Today) r.Due = _clock.Today;
             r.Last = _clock.Today;
+        }
+
+        /// <summary>The word takes part in a game.</summary>
+        public void Play(Profile profile, string wordId)
+        {
+            Meet(profile, wordId);
+            var r = profile.Word(wordId);
+            if (r.Played < int.MaxValue) r.Played++;
         }
 
         /// <summary>The result of one game question. firstTry is false when the child needed another go.</summary>

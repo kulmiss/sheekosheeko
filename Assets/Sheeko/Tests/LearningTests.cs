@@ -65,6 +65,36 @@ namespace Sheeko.Core.Tests
         }
 
         [Test]
+        public void MeetingAWordAfterTheClockWasMovedBackDoesNotHideIt()
+        {
+            _clock.Today = 20000;
+            _review.Answer(_child, "geel", true);
+            _clock.Today = 9000;
+            _review.Meet(_child, "geel"); // every game does this before it asks
+            Assert.IsTrue(_review.IsDue(_child.Word("geel")));
+            _review.Answer(_child, "geel", true);
+            Assert.AreEqual(9002, _child.Word("geel").Due);
+        }
+
+        [Test]
+        public void StoryWordsDoNotCrowdOutTheOthersWithoutRecordings()
+        {
+            foreach (var story in _pack.Stories)
+            {
+                var s = new StorySession(story, _child, _review);
+                while (s.Next()) { }
+            }
+            var last = new Dictionary<string, int>();
+            for (var day = 0; day < 200; day++, _clock.Today++)
+            {
+                var g = new WordGame(_child, Picker(day), _review, null, w => true);
+                while (!g.Finished) { var id = g.NextRound().Target.Id; last[id] = day; g.Choose(id); }
+            }
+            Assert.AreEqual(_pack.GameWords.Count, last.Count, "words that were asked");
+            Assert.GreaterOrEqual(last.Values.Min(), 100, "a word was forgotten");
+        }
+
+        [Test]
         public void TheFirstGameAfterTheStoryUsesTheStoryWords()
         {
             FinishStory();

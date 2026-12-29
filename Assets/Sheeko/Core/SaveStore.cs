@@ -43,7 +43,7 @@ namespace Sheeko.Core
                 catch (Exception e) when (e is DataException || e is IOException || e is UnauthorizedAccessException)
                 {
                     LastProblem = Path.GetFileName(path) + ": " + e.Message;
-                    if (e is DataException) SetAside(path);
+                    SetAside(path);
                 }
             }
             result = anyFile ? LoadResult.Damaged : LoadResult.Fresh;
@@ -71,7 +71,7 @@ namespace Sheeko.Core
                 LastProblem = null;
                 return true;
             }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            catch (Exception e) when (e is DataException || e is IOException || e is UnauthorizedAccessException)
             {
                 LastProblem = e.Message;
                 return false;

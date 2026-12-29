@@ -150,7 +150,9 @@ namespace Sheeko.App
             _askIcon.enabled = !withPicture;
             if (withPicture) _askPicture.sprite = App.Assets.Sprite(w.Art);
             _askText.Set(w.Somali, w.English);
-            if (opened) Motion.Play(0.3f, t => { var k = 0.6f + 0.4f * t; _askRect.localScale = new Vector3(k, k, 1); }, Ease.Back);
+            if (!opened || App.LessMovement) return;
+            _askRect.localScale = new Vector3(0.6f, 0.6f, 1); // the movement starts in the next frame
+            Motion.Play(0.3f, t => { var k = 0.6f + 0.4f * t; _askRect.localScale = new Vector3(k, k, 1); }, Ease.Back);
         }
 
         float SayTarget() => App.Sound.Say(_game.Round.Target.Audio);
@@ -203,6 +205,7 @@ namespace Sheeko.App
         void Leap(Balloon b)
         {
             _step = Step.Leaping;
+            if (_game.Finished) Owe("shimbir", () => App.Open<CaravanScreen>());
             _hopJob?.Stop();
             _hop = 0;
             App.Sound.Play("leap");
@@ -271,7 +274,7 @@ namespace Sheeko.App
                 App.Sound.Say(App.Phrase("arrived").Audio);
                 _sparkles.Burst(525, 330, 20);
             });
-            Motion.After(4, () => Reward("shimbir", () => App.Open<CaravanScreen>()));
+            Motion.After(4, Leave);
         }
 
         // ---------- movement

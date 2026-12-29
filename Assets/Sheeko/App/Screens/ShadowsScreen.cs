@@ -79,11 +79,8 @@ namespace Sheeko.App
             Ui.TwoLines(_board, App.Assets.boldFont, 40, 21, Palette.Ink, _places[i].x - Size / 2 - 10, ShadowTop + Size + 6, Size + 20, 90).Set(word.Somali, word.English);
             if (!_game.RoundDone) return true;
             Waiting = false;
-            Motion.After(1.8f, () =>
-            {
-                if (_game.Next()) Deal();
-                else Reward("dayax", () => App.Open<ShadowsScreen>());
-            });
+            if (_game.Next()) Motion.After(1.8f, Deal);
+            else RewardSoon(1.8f, "dayax", () => App.Open<ShadowsScreen>());
             return true;
         }
 

@@ -35,6 +35,6 @@ namespace Sheeko.App
             Motion.After(Mathf.Max(0.35f, length), () => App.Open<StoryScreen>(s => s.Story = Story));
         }
 
-        public override void Back() { App.Open<StoriesScreen>(); }
+        public override void Back() { App.Open<StoriesScreen>(s => s.From = Story); }
     }
 }

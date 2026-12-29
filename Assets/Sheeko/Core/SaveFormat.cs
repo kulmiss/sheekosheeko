@@ -77,7 +77,7 @@ namespace Sheeko.Core
             foreach (var pair in p.Words)
             {
                 var r = pair.Value;
-                words.Set(pair.Key, new JsonObject().Set("box", r.Box).Set("seen", r.Seen).Set("right", r.Right).Set("missed", r.Missed).Set("due", r.Due).Set("last", r.Last).Set("weak", r.Weak));
+                words.Set(pair.Key, new JsonObject().Set("box", r.Box).Set("seen", r.Seen).Set("right", r.Right).Set("missed", r.Missed).Set("due", r.Due).Set("last", r.Last).Set("weak", r.Weak).Set("played", r.Played));
             }
             var stories = new JsonObject();
             foreach (var pair in p.Stories)
@@ -111,7 +111,7 @@ namespace Sheeko.Core
                 p.Words.Add(pair.Key, new WordRecord
                 {
                     Box = Limit(w.Int("box"), 0, SpacedReview.TopBox), Seen = Math.Max(0, w.Int("seen")), Right = Math.Max(0, w.Int("right")), Missed = Math.Max(0, w.Int("missed")),
-                    Due = w.Int("due"), Last = w.Int("last"), Weak = w.Bool("weak", false)
+                    Due = w.Int("due"), Last = w.Int("last"), Weak = w.Bool("weak", false), Played = Math.Max(0, w.Int("played", 0)) // older saves do not have it
                 });
             }
             foreach (var pair in j.Object("stories").Values)
@@ -123,11 +123,14 @@ namespace Sheeko.Core
             }
             foreach (var id in j.Texts("stickers")) if (!p.Stickers.Contains(id)) p.Stickers.Add(id);
             foreach (var id in j.Texts("letters")) p.Letters.Add(id);
-            foreach (var c in j.Objects("camp")) p.Camp.Add(new CampItem { Sticker = c.Text("sticker"), X = (float)c.Number("x"), Y = (float)c.Number("y") });
+            foreach (var c in j.Objects("camp")) p.Camp.Add(new CampItem { Sticker = c.Text("sticker"), X = Place(c.Number("x")), Y = Place(c.Number("y")) });
             // older saves do not have it
             if (j.Has("wins")) foreach (var pair in j.Object("wins").Values) if (pair.Value is double n) p.Wins[pair.Key] = Limit((int)n, 0, 99);
             return p;
         }
+
+        // a damaged number must not reach the next save, which can only hold finite ones
+        static float Place(double v) => (float)Math.Max(-9999, Math.Min(9999, v));
 
         static int Limit(int v, int min, int max) => Math.Max(min, Math.Min(max, v));
     }

@@ -84,7 +84,7 @@ namespace Sheeko.Core
 
         void Deal()
         {
-            _review.Meet(_profile, Word.Id);
+            _review.Play(_profile, Word.Id);
             Letters = Split(Word.Somali);
             Filled = new bool[Letters.Count];
             Tiles = new List<string>(Letters);

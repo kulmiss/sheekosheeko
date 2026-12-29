@@ -62,7 +62,7 @@ namespace Sheeko.App
                 var centre = _pictures[word.Id].Rect.anchoredPosition;
                 _sparkles.Burst(centre.x, -centre.y);
                 App.SaveSoon();
-                if (_game.Finished) Motion.After(1.8f, () => Reward("derin", () => App.Open<MatchScreen>()));
+                if (_game.Finished) RewardSoon(1.8f, "derin", () => App.Open<MatchScreen>());
             }
             else if (result == MatchResult.NoPair)
             {

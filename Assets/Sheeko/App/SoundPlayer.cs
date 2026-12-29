@@ -26,7 +26,13 @@ namespace Sheeko.App
             _music.volume = MusicVolume;
             _settings = settings;
             Tune("camp_tune");
+            AudioSettings.OnAudioConfigurationChanged += OutputChanged;
         }
+
+        void OnDestroy() { AudioSettings.OnAudioConfigurationChanged -= OutputChanged; }
+
+        // everything stops when headphones or a loudspeaker are connected or removed
+        void OutputChanged(bool deviceWasChanged) { Apply(_settings); }
 
         AudioSource Source()
         {

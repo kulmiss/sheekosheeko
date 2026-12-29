@@ -83,11 +83,8 @@ namespace Sheeko.App
             if (!_game.RoundDone) return true;
             Waiting = false;
             _message.Set(App.Phrase("right"));
-            Motion.After(2, () =>
-            {
-                if (_game.Next()) Deal();
-                else Reward("khudaar", () => App.Open<SortScreen>());
-            });
+            if (_game.Next()) Motion.After(2, Deal);
+            else RewardSoon(2, "khudaar", () => App.Open<SortScreen>());
             return true;
         }
 

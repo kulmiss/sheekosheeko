@@ -1,4 +1,4 @@
-// Plays the real screens on the stand-in engine:  dotnet run --project Tools/preview -- shots <folder>   or   -- monkey <taps> [seed]   or   -- script Docs/recording-script.csv
+// Plays the real screens on the stand-in engine:  dotnet run --project Tools/preview -- shots <folder>   or   -- monkey <taps> [seed]   or   -- check   or   -- script Docs/recording-script.csv
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -25,8 +25,9 @@ static class Program
         while (!Directory.Exists(Path.Combine(_root, "Assets/Sheeko"))) _root = Path.GetDirectoryName(_root) ?? throw new Exception("Run this inside the project.");
         if (args.Length > 1 && args[0] == "shots") { Shots(args[1]); return 0; }
         if (args.Length > 1 && args[0] == "monkey") return Monkey(int.Parse(args[1]), args.Length > 2 ? int.Parse(args[2]) : 1);
+        if (args.Length > 0 && args[0] == "check") return Check();
         if (args.Length > 1 && args[0] == "script") { File.WriteAllText(args[1], RecordingScript.Csv(Library().LoadContent()), new System.Text.UTF8Encoding(true)); return 0; }
-        Console.WriteLine("shots <folder> | monkey <taps> [seed] | script <file.csv>");
+        Console.WriteLine("shots <folder> | monkey <taps> [seed] | check | script <file.csv>");
         return 1;
     }
 
@@ -326,6 +327,83 @@ static class Program
             else if (g is Image i) items.Add(new { at, a, css, sprite = i.sprite?.name, type = i.type.ToString(), mult = i.pixelsPerUnitMultiplier, keep = i.preserveAspect, white = c.r == 1 && c.g == 1 && c.b == 1 });
         }
         return JsonSerializer.Serialize(new { w = UnityEngine.Screen.width, h = UnityEngine.Screen.height, k = 1 / World.PerPixel, items });
+    }
+
+    // ---------- promises to the child
+
+    /// <summary>Plays every game to its end again and again, and leaves at the first possible moment. The sticker must still come.</summary>
+    static int Check()
+    {
+        void Must(bool ok, string what) { if (!ok) throw new Exception(what + " (on " + Now.GetType().Name + ")"); if (Debug.Problems.Count > 0) throw new Exception(Debug.Problems[0]); }
+        T Game<T>() => (T)Now.GetType().GetField("_game", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(Now);
+        void Escape() { Input.Escape = true; World.Frame(1 / 60f); Input.Escape = false; World.Frame(1 / 60f); }
+        void Until(Func<bool> done, string what) { for (var i = 0; i < 1200 && !done(); i++) World.Frame(1 / 60f); Must(done(), what); }
+
+        var finish = new Dictionary<string, Action>
+        {
+            ["shadows"] = () => { while (Now is ShadowsScreen && Game<ShadowGame>().Round < ShadowGame.Rounds - 1) { SolveDrags(99); Wait(2); } SolveDrags(99); },
+            ["sort"] = () => { SolveDrags(99); Wait(2.2f); SolveDrags(99); },
+            ["spell"] = () => { for (var i = 1; i < SpellGame.WordsPerGame; i++) { SolveDrags(99); Wait(2.6f); } SolveDrags(99); },
+            ["match"] = () => { foreach (var w in Game<MatchGame>().Pictures.ToArray()) { Tap("picture " + w.Id); Tap("name " + w.Id); } },
+            ["memory"] = () => { var g = Game<MemoryGame>(); foreach (var pair in g.Cards.GroupBy(c => c.Word).ToArray()) foreach (var c in pair) Tap("card " + g.Cards.IndexOf(c)); },
+            ["stars"] = () =>
+            {
+                var g = Game<StarGame>();
+                for (var n = 1; ; n++)
+                {
+                    for (var i = 1; i <= g.Picture.Points.Length; i++) Tap("star " + i);
+                    if (n == StarGame.PicturesPerGame) return;
+                    Wait(1.5f); Tap("icon_next"); Wait(1);
+                }
+            },
+            ["trace"] = () =>
+            {
+                var had = _app.Child.Letters.Count;
+                do { Trace(1); if (_app.Child.Letters.Count % LetterProgress.LettersPerSticker != 0 || _app.Child.Letters.Count == had) Tap("icon_next"); } while (_app.Child.Letters.Count - had < LetterProgress.LettersPerSticker);
+            },
+            ["caravan"] = () =>
+            {
+                var g = Game<WordGame>();
+                while (!g.Finished)
+                {
+                    var next = g.Reached;
+                    Until(() => World.Drawn().Any(d => d.g is HitArea && g.Round != null && !g.Round.Solved && d.g.gameObject.name == g.Round.Target.Id && World.Raycast(Middle(d.g.gameObject.name)) == d.g.gameObject), "The right balloon never came");
+                    Wait(0.6f);
+                    Tap(g.Round.Target.Id);
+                    Must(g.Reached == next + 1, "The right balloon was not accepted");
+                }
+            }
+        };
+        Start(Path.Combine(Path.GetTempPath(), "sheeko-check"), true);
+        Tap("start"); Wait(0.5f); Tap("Add"); Wait(0.5f); Tap("icon_check"); Wait(0.5f); Tap("games"); Wait(0.5f);
+        var most = 0;
+        for (var round = 1; round <= 6; round++) // the games grow along the way
+        {
+            _app.Save.Settings.LessMovement = round % 3 == 0;
+            foreach (var g in finish)
+            {
+                Tap(g.Key); Wait(0.6f);
+                var had = _app.Child.Stickers.Count;
+                g.Value();
+                if (round % 2 == 0) Escape(); else Tap("icon_back");
+                World.Frame(1 / 60f);
+                Must(Now is RewardScreen, "Leaving " + g.Key + " at the end gave no reward");
+                Must(_app.Child.Stickers.Count == Math.Min(had + 1, _app.Content.Stickers.Count), g.Key + " gave " + (_app.Child.Stickers.Count - had) + " stickers");
+                Wait(0.5f); Tap("again"); Wait(0.5f);
+                Must(Now.GetType() != typeof(RewardScreen), "Again did not start " + g.Key);
+                Tap("icon_back"); Wait(0.5f);
+                Must(Now is GamesScreen && _app.Child.Stickers.Count == Math.Min(had + 1, _app.Content.Stickers.Count), "Leaving " + g.Key + " at the start gave something");
+            }
+            if (round == 1) most = World.Behaviours.Count;
+            else Must(World.Behaviours.Count <= most, "Closed screens leave things behind: " + World.Behaviours.Count + " instead of " + most);
+        }
+        AudioSettings.Change();
+        Tap("icon_home"); Wait(0.5f); Tap("stories"); Wait(0.5f);
+        var last = _app.Content.Stories.Last();
+        Tap("icon_next"); Wait(0.5f); Tap(last.Id); Wait(0.5f); Tap("reply"); Wait(1); Tap("icon_home"); Wait(0.5f);
+        Middle(last.Id); // the shelf opens where that story stands
+        Console.WriteLine("Every finished game gives its sticker, at every size.");
+        return 0;
     }
 
     // ---------- a child who taps everything

@@ -113,6 +113,7 @@ namespace Sheeko.EditorTools
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.SplashScreen.show = false; // it would keep the child waiting for seconds
             PlayerSettings.SplashScreen.backgroundColor = new Color32(0x43, 0x20, 0x6a, 255);
 
             var android = NamedBuildTarget.Android;

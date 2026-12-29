@@ -117,7 +117,7 @@ namespace Sheeko.App
             card.AddTick(card.Rect.sizeDelta.x);
             _beads[_game.Reached - 1].color = Palette.Teal;
             _sparkles.Burst(card.Rect.anchoredPosition.x, -card.Rect.anchoredPosition.y);
-            if (_game.Finished) Motion.After(1.9f, () => Reward("durbaan", () => App.Open<ListenScreen>()));
+            if (_game.Finished) RewardSoon(1.9f, "durbaan", () => App.Open<ListenScreen>());
             else Motion.After(1.5f, NextRound);
         }
 

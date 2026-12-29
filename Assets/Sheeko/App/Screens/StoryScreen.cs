@@ -435,6 +435,6 @@ namespace Sheeko.App
             if (!Locked && _session.Back()) ShowPage();
         }
 
-        public override void Back() { App.Open<StoriesScreen>(); }
+        public override void Back() { App.Open<StoriesScreen>(s => s.From = Story); }
     }
 }

@@ -7,6 +7,8 @@ namespace Sheeko.Core
     public sealed class WordRecord
     {
         public int Box, Seen, Right, Missed, Due, Last;
+        /// <summary>How many games it took part in.</summary>
+        public int Played;
         /// <summary>The most recent game answer was a miss.</summary>
         public bool Weak;
         public bool Answered => Right + Missed > 0;

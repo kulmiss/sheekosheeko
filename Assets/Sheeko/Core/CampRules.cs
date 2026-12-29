@@ -34,6 +34,7 @@ namespace Sheeko.Core
         {
             p.Stickers.RemoveAll(id => !content.HasSticker(id));
             p.Camp.RemoveAll(c => !content.HasSticker(c.Sticker));
+            foreach (var c in p.Camp) Move(p, c, content.Sticker(c.Sticker), c.X, c.Y); // its size may have changed since
             float Feet(CampItem c) => c.Y + content.Sticker(c.Sticker).Size;
             var order = new List<CampItem>(p.Camp);
             // List.Sort may swap equal ones, which would make stickers flicker

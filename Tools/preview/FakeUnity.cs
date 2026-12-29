@@ -210,6 +210,7 @@ namespace UnityEngine
     public class Sprite : Object { }
     public class TextAsset : Object { public string text; }
     public class AudioClip : Object { public float length = 0.3f; }
+    public static class AudioSettings { public static event Action<bool> OnAudioConfigurationChanged; public static void Change() => OnAudioConfigurationChanged?.Invoke(true); }
     public class AudioListener : Behaviour { public static float volume = 1; }
     public class AudioSource : Behaviour
     {
@@ -252,7 +253,7 @@ namespace UnityEngine
     public static class World
     {
         internal static readonly List<Object> Doomed = new List<Object>();
-        internal static readonly List<MonoBehaviour> Behaviours = new List<MonoBehaviour>();
+        public static readonly List<MonoBehaviour> Behaviours = new List<MonoBehaviour>();
         public static readonly List<string> Heard = new List<string>();
         public static Transform CanvasRoot;
         /// <summary>Fills in what Unity would read from the scene file.</summary>

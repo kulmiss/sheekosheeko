@@ -37,7 +37,7 @@ namespace Sheeko.App
             Refresh();
         }
 
-        int Pages => (_count + PerPage - 1) / PerPage;
+        int Pages => Mathf.Max(1, (_count + PerPage - 1) / PerPage);
 
         void Turn(int by)
         {

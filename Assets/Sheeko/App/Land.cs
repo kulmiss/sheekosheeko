@@ -114,6 +114,7 @@ namespace Sheeko.App
             var to = SkyColours.Named(name);
             _colours = to;
             _nextSky.sprite = App.Current.Assets.Sprite("sky_" + name);
+            _nextSky.color = Palette.Fade(Color.white, 0); // it may still be there from the last change, and would flash
             _nextSky.enabled = true;
             var swapped = false;
             _skyJob = _motion.Play(seconds, t =>

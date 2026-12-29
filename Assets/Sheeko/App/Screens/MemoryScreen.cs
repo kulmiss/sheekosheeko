@@ -74,7 +74,7 @@ namespace Sheeko.App
                     Motion.After(0.35f, () => ShowPair(_game.Cards[i].Word));
                     if (!_game.Finished) break;
                     App.SaveSoon();
-                    Motion.After(2.4f, () => Reward("yaxaas", () => App.Open<MemoryScreen>()));
+                    RewardSoon(2.4f, "yaxaas", () => App.Open<MemoryScreen>());
                     break;
             }
         }

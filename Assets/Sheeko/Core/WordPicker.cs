@@ -21,7 +21,7 @@ namespace Sheeko.Core
         }
 
         /// <summary>
-        /// Different words, most useful first: missed words, then story words not asked yet, then words due for review,
+        /// Different words, most useful first: missed words, then story words that were in no game yet, then words due for review,
         /// then met words, the least seen ones first, then a few new ones, then words that are not due yet. A place or two is kept
         /// for new words, so a child who knows some still meets the rest.
         /// </summary>
@@ -71,7 +71,8 @@ namespace Sheeko.Core
             profile.Words.TryGetValue(w.Id, out var r);
             if (r != null && r.Weak) return 0;
             var answered = r != null && r.Answered;
-            if (story.Contains(w.Id) && !answered) return 1;
+            // only until their first game. Without recordings no word is ever answered, and they would crowd out all the others
+            if (story.Contains(w.Id) && !answered && (r == null || r.Played == 0)) return 1;
             if (answered) return _review.IsDue(r) ? 2 : 5;
             return r != null && r.Seen > 0 ? 3 : 4;
         }

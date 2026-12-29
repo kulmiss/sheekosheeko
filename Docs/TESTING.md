@@ -14,6 +14,7 @@
 - `dotnet test Tools/dotnet/Core.Tests.csproj` runs the tests.
 - `dotnet run --project Tools/preview -- shots <folder>`, then `node Tools/preview/draw.js <folder>`, draws every screen.
 - Put `SHEEKO_VOICES=1` in front of the last two commands to try the app as if every line were recorded.
+- `dotnet run --project Tools/preview -- check` plays every game to the end at every size, and leaves at once: the sticker must still come.
 - `dotnet run --project Tools/preview -- monkey 30000` plays like a child who taps and drags everywhere, and restarts the app now and then.
 
 ## On the phone

@@ -115,11 +115,8 @@ namespace Sheeko.App
             var letters = _tiles.FindAll(t => t.Used);
             letters.Sort((a, b) => a.Piece.Rect.anchoredPosition.x.CompareTo(b.Piece.Rect.anchoredPosition.x));
             for (var i = 0; i < letters.Count; i++) Ui.PopIn(Motion, letters[i].Piece.Body, 0.35f + i * 0.08f);
-            Motion.After(2.4f, () =>
-            {
-                if (_game.Next()) Deal();
-                else Reward("malab", () => App.Open<SpellScreen>());
-            });
+            if (_game.Next()) Motion.After(2.4f, Deal);
+            else RewardSoon(2.4f, "malab", () => App.Open<SpellScreen>());
         }
 
         protected override void Hint()

@@ -29,7 +29,7 @@ namespace Sheeko.Core
             {
                 Cards.Add(new Slot { Word = w });
                 Cards.Add(new Slot { Word = w });
-                review.Meet(profile, w.Id);
+                review.Play(profile, w.Id);
             }
             picker.Shuffle(Cards);
         }
