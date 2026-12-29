@@ -77,7 +77,7 @@ namespace Sheeko.Core
             foreach (var pair in p.Words)
             {
                 var r = pair.Value;
-                words.Set(pair.Key, new JsonObject().Set("box", r.Box).Set("seen", r.Seen).Set("right", r.Right).Set("missed", r.Missed).Set("due", r.Due).Set("last", r.Last).Set("weak", r.Weak).Set("played", r.Played));
+                words.Set(pair.Key, new JsonObject().Set("box", r.Box).Set("seen", r.Seen).Set("right", r.Right).Set("missed", r.Missed).Set("due", r.Due).Set("last", r.Last).Set("weak", r.Weak).Set("game", r.Game));
             }
             var stories = new JsonObject();
             foreach (var pair in p.Stories)
@@ -111,7 +111,7 @@ namespace Sheeko.Core
                 p.Words.Add(pair.Key, new WordRecord
                 {
                     Box = Limit(w.Int("box"), 0, SpacedReview.TopBox), Seen = Math.Max(0, w.Int("seen")), Right = Math.Max(0, w.Int("right")), Missed = Math.Max(0, w.Int("missed")),
-                    Due = w.Int("due"), Last = w.Int("last"), Weak = w.Bool("weak", false), Played = Math.Max(0, w.Int("played", 0)) // older saves do not have it
+                    Due = w.Int("due"), Last = w.Int("last"), Weak = w.Bool("weak", false), Game = w.Int("game", 0) // older saves do not have it
                 });
             }
             foreach (var pair in j.Object("stories").Values)

@@ -95,6 +95,37 @@ namespace Sheeko.Core.Tests
         }
 
         [Test]
+        public void AFewWeeksOfMixedPlayWithoutRecordingsKeepEveryWordAlive()
+        {
+            var random = new Random(3);
+            var last = new Dictionary<string, int>();
+            for (var day = 0; day < 60; day++, _clock.Today++)
+                for (var n = 0; n < 4; n++)
+                {
+                    var picker = Picker(day * 10 + n);
+                    switch (random.Next(7))
+                    {
+                        case 0: var s = new StorySession(_pack.Stories[random.Next(_pack.Stories.Count)], _child, _review); do foreach (var o in s.Page.Objects) s.Tap(o); while (s.Next()); break;
+                        case 1: new MemoryGame(_child, picker, _review); _child.Win(MemoryGame.Id); break;
+                        case 2: new MatchGame(_child, picker, _review, random, true); break;
+                        case 3: new ShadowGame(_pack, _child, picker, _review); _child.Win(ShadowGame.Id); break;
+                        case 4: new SortGame(_pack, _child, picker, _review, random); break;
+                        case 5: new SpellGame(_pack, _child, picker, _review, random); _child.Win(SpellGame.Id); break;
+                        default:
+                            var g = new WordGame(_child, picker, _review, null, w => true);
+                            while (!g.Finished) { var r = g.NextRound(); if (random.Next(4) == 0) g.Choose(r.Options.Find(o => o != r.Target).Id); g.Choose(r.Target.Id); }
+                            break;
+                    }
+                    foreach (var w in _child.Words)
+                    {
+                        if (w.Value.Game == _clock.Today) last[w.Key] = day;
+                    }
+                }
+            CollectionAssert.IsEmpty(_pack.GameWords.Where(w => !last.ContainsKey(w.Id)).Select(w => w.Id + " " + _child.Word(w.Id).Seen), "words that never came up");
+            Assert.GreaterOrEqual(last.Values.Min(), 20, "a word was forgotten: " + string.Join(", ", last.Where(p => p.Value < 20)));
+        }
+
+        [Test]
         public void TheFirstGameAfterTheStoryUsesTheStoryWords()
         {
             FinishStory();
@@ -154,7 +185,7 @@ namespace Sheeko.Core.Tests
         [Test]
         public void EveryWordIsReachedWithoutRecordingsToo()
         {
-            for (var day = 0; day < 100; day++, _clock.Today++)
+            for (var day = 0; day < 130; day++, _clock.Today++)
             {
                 var g = new WordGame(_child, Picker(day), _review, null, w => true);
                 while (!g.Finished) g.Choose(g.NextRound().Target.Id);

@@ -28,9 +28,11 @@ namespace Sheeko.Core
         public void Play(Profile profile, string wordId)
         {
             Meet(profile, wordId);
-            var r = profile.Word(wordId);
-            if (r.Played < int.MaxValue) r.Played++;
+            profile.Word(wordId).Game = _clock.Today;
         }
+
+        /// <summary>How long ago the word was in a game. A day in the future, from a clock that was moved back, counts as today.</summary>
+        public int DaysSinceGame(WordRecord r) => Math.Max(0, _clock.Today - r.Game);
 
         /// <summary>The result of one game question. firstTry is false when the child needed another go.</summary>
         public void Answer(Profile profile, string wordId, bool firstTry)

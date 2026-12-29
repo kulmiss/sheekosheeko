@@ -22,7 +22,7 @@ namespace Sheeko.Core
 
         /// <summary>
         /// Different words, most useful first: missed words, then story words that were in no game yet, then words due for review,
-        /// then met words, the least seen ones first, then a few new ones, then words that are not due yet. A place or two is kept
+        /// then met words, the ones that were longest in no game first, then a few new ones, then words that are not due yet. A place or two is kept
         /// for new words, so a child who knows some still meets the rest.
         /// </summary>
         public List<Word> Targets(Profile profile, int count, Predicate<Word> allowed = null)
@@ -58,12 +58,13 @@ namespace Sheeko.Core
             return result;
         }
 
-        // the order of words with the same rank: by chance, and words that were only looked at come back evenly
+        // the order of words with the same rank: by chance, and words without answers come back evenly. Taps in the stories do not count,
+        // or a child who likes the girl in a story would never meet her in a game
         double Within(Profile profile, Word w)
         {
             var chance = _random.NextDouble();
             if (!profile.Words.TryGetValue(w.Id, out var r) || r.Answered) return chance;
-            return (r.Seen + chance) / (r.Seen + 1.0) * 0.99;
+            return 0.99 / (1 + _review.DaysSinceGame(r) + chance);
         }
 
         int Rank(Profile profile, Word w, HashSet<string> story)
@@ -72,7 +73,7 @@ namespace Sheeko.Core
             if (r != null && r.Weak) return 0;
             var answered = r != null && r.Answered;
             // only until their first game. Without recordings no word is ever answered, and they would crowd out all the others
-            if (story.Contains(w.Id) && !answered && (r == null || r.Played == 0)) return 1;
+            if (story.Contains(w.Id) && !answered && (r == null || r.Game == 0)) return 1;
             if (answered) return _review.IsDue(r) ? 2 : 5;
             return r != null && r.Seen > 0 ? 3 : 4;
         }
