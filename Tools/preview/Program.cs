@@ -406,6 +406,28 @@ static class Program
         return 0;
     }
 
+    /// <summary>After some quiet seconds every game must wait for the child, or have gone on to the reward.</summary>
+    static void NotStuck()
+    {
+        object Field(string n) { for (var t = Now.GetType(); t != null; t = t.BaseType) { var f = t.GetField(n, BindingFlags.Instance | BindingFlags.NonPublic); if (f != null) return f.GetValue(Now); } throw new Exception("No field " + n); }
+        var ok = Now switch
+        {
+            DragScreen _ => (bool)Field("Waiting"),
+            CaravanScreen _ => Field("_step").ToString() == "Asking",
+            ListenScreen _ => (bool)Field("_asking"),
+            MemoryScreen _ => !((MemoryGame)Field("_game")).Finished,
+            MatchScreen _ => !((MatchGame)Field("_game")).Finished,
+            _ => true
+        };
+        if (!ok) throw new Exception("The game does not go on");
+        // every piece that is still to be placed must be where it can be seen and touched
+        if (Now is DragScreen)
+        {
+            var names = Field("_game") switch { ShadowGame g => g.Pictures.Where(w => !g.Placed(w)).Select(w => w.Id), SortGame g => g.Pictures.Where(w => !g.Placed(w)).Select(w => w.Id), OrderGame g => g.Mixed.Where(q => !g.Placed(q)).Select(q => "page " + (q + 1)), _ => new string[0] };
+            foreach (var n in names) if (World.Raycast(Middle(n))?.name != n) throw new Exception("The piece " + n + " cannot be touched");
+        }
+    }
+
     // ---------- a child who taps everything
 
     static int Monkey(int taps, int seed)
@@ -448,13 +470,27 @@ static class Program
                 {
                     case 0: Input.Escape = true; World.Frame(Step()); Input.Escape = false; break;
                     case 1: Call("OnApplicationPause", true); Call("OnApplicationPause", false); World.Frame(4); break;
-                    case 2: { var (w, h) = new[] { (1280, 720), (2400, 1080), (2048, 1536), (720, 1600), (3120, 1440) }[random.Next(5)]; UnityEngine.Screen.width = w; UnityEngine.Screen.height = h; UnityEngine.Screen.safeArea = new Rect(random.Next(120), 0, w - 130, h - random.Next(60)); break; }
+                    case 2: { var (w, h) = new[] { (1280, 720), (2400, 1080), (2048, 1536), (720, 1600), (3120, 1440) }[random.Next(5)]; UnityEngine.Screen.width = w; UnityEngine.Screen.height = h; UnityEngine.Screen.safeArea = new Rect(random.Next(120), 0, w - 130, h - random.Next(60)); World.Frame(Step()); break; }
                     case 3: // closed and opened again; everything saved must come back
                         Call("OnApplicationPause", true);
                         var before = SaveFormat.Write(_app.Save);
                         Start(save, false);
-                        if (SaveFormat.Write(_app.Save) != before) throw new Exception("The save changed after a restart");
+                        if (SaveFormat.Write(_app.Save) != before) throw new Exception("The save changed after a restart on " + name);
                         break;
+                    case 5: // the phone rings while fingers are on the screen
+                        World.Down(0, new Vector2(random.Next(UnityEngine.Screen.width), random.Next(UnityEngine.Screen.height)));
+                        var there = World.Drawn().Select(d => d.g).Where(g => g is HitArea).ToArray();
+                        World.Down(1, Middle(there[random.Next(there.Length)].gameObject.name));
+                        World.Frame(Step());
+                        World.Focus(false);
+                        World.Frame(Step());
+                        World.Focus(true);
+                        for (var f = 0; f < 2; f++) { World.Move(f, new Vector2(300, 300)); World.Up(f, new Vector2(300, 300)); }
+                        break;
+                    case 6: AudioSettings.Change(); break;
+                    case 7: World.Down(2, new Vector2(random.Next(UnityEngine.Screen.width), random.Next(UnityEngine.Screen.height))); break; // a hand rests on the screen for a while
+                    case 8: World.Up(2, new Vector2(random.Next(UnityEngine.Screen.width), random.Next(UnityEngine.Screen.height))); break;
+                    case 9: case 10: case 11: Wait(9); NotStuck(); break;
                     case 4: _app.Save.Settings.LessMovement ^= true; _app.Save.Settings.EnglishHelp ^= true; _app.SaveSoon(); break;
                 }
                 if (Debug.Problems.Count > 0) throw new Exception(Debug.Problems[0]);

@@ -81,6 +81,7 @@ namespace Sheeko.App
             Waiting = false;
             if (_game.Next()) Motion.After(1.8f, Deal);
             else RewardSoon(1.8f, "dayax", () => App.Open<ShadowsScreen>());
+            App.SaveSoon();
             return true;
         }
 

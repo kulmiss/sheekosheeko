@@ -13,7 +13,6 @@ namespace Sheeko.App
         LetterTracing _tracing;
         int _index;
         Vector2 _corner;
-        Point _last;
         LineDrawing _paper, _dots, _ink;
         RectTransform _tip, _side;
         TapTarget _next;
@@ -38,9 +37,7 @@ namespace Sheeko.App
 
             var area = Ui.Node(Root, "Paper", PanelX, PanelY, PanelWidth, PanelHeight).gameObject;
             area.AddComponent<HitArea>();
-            var drag = area.AddComponent<DragArea>();
-            drag.Down = p => { _last = OnPaper(p); Draw(_last, _last); };
-            drag.Moved = p => { var to = OnPaper(p); Draw(_last, to); _last = to; };
+            area.AddComponent<PaperArea>().Drawn = (from, to) => Draw(OnPaper(from), OnPaper(to));
 
             _side = Ui.Node(Root, "Side", 0, 0, Stage.Width, Stage.Height);
             var letters = App.Content.Letters;

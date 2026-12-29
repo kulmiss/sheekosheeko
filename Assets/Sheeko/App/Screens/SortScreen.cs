@@ -85,6 +85,7 @@ namespace Sheeko.App
             _message.Set(App.Phrase("right"));
             if (_game.Next()) Motion.After(2, Deal);
             else RewardSoon(2, "khudaar", () => App.Open<SortScreen>());
+            App.SaveSoon();
             return true;
         }
 

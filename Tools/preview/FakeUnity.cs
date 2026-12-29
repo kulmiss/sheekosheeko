@@ -341,6 +341,13 @@ namespace UnityEngine
             Send<IInitializePotentialDragHandler>(f.Drag, h => h.OnInitializePotentialDrag(e));
         }
 
+        /// <summary>The app loses or gets back the screen, for example when a call comes in.</summary>
+        public static void Focus(bool on)
+        {
+            foreach (var b in Behaviours.ToArray())
+                if (!b.Dead) b.GetType().GetMethod("OnApplicationFocus", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(b, new object[] { on });
+        }
+
         public static void Move(int id, Vector2 at)
         {
             if (!Fingers.TryGetValue(id, out var f)) return;

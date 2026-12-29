@@ -117,6 +117,7 @@ namespace Sheeko.App
             for (var i = 0; i < letters.Count; i++) Ui.PopIn(Motion, letters[i].Piece.Body, 0.35f + i * 0.08f);
             if (_game.Next()) Motion.After(2.4f, Deal);
             else RewardSoon(2.4f, "malab", () => App.Open<SpellScreen>());
+            App.SaveSoon();
         }
 
         protected override void Hint()
