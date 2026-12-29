@@ -468,6 +468,8 @@ static class Program
         int solved = 0, traced = 0, gates = 0, drags = 0;
         var visits = new Dictionary<string, int>();
         var most = 0;
+        // things made on a screen and never removed would slow the app down after a long time
+        var made = new Dictionary<string, int>();
         Start(save, true);
         for (var n = 0; n < taps; n++)
         {
@@ -497,6 +499,9 @@ static class Program
                 for (var f = 0; f < fingers; f++) World.Up(f, random.Next(12) == 0 ? new Vector2(0, 0) : spots[f]);
                 for (var i = random.Next(random.Next(6) == 0 ? 400 : 20); i > 0; i--) World.Frame(Step());
                 most = Math.Max(most, World.Drawn().Count());
+                var living = _app.transform.All().Count();
+                made[Now.GetType().Name] = Math.Max(living, made.TryGetValue(Now.GetType().Name, out var m) ? m : 0);
+                if (living > 1500) throw new Exception(living + " things alive on one screen");
                 switch (random.Next(400))
                 {
                     case 0: Input.Escape = true; World.Frame(Step()); Input.Escape = false; break;
@@ -533,7 +538,7 @@ static class Program
             }
         }
         Console.WriteLine(taps + " taps without an error. Most things drawn at once: " + most);
-        foreach (var p in visits.OrderBy(p => p.Key)) Console.WriteLine("  " + p.Key + " " + p.Value);
+        foreach (var p in visits.OrderBy(p => p.Key)) Console.WriteLine("  " + p.Key + " " + p.Value + " taps, at most " + (made.TryGetValue(p.Key, out var m) ? m : 0) + " things");
         Console.WriteLine("  letters traced " + traced + ", gates opened " + gates + ", pieces placed " + solved + ", drags " + drags);
         foreach (var child in _app.Save.Profiles) Console.WriteLine("  \"" + child.Nickname + "\": words met " + child.Words.Count + ", stickers " + child.Stickers.Count + ", in camp " + child.Camp.Count + ", stories finished " + child.Stories.Values.Sum(s => s.Finished) + ", letters " + child.Letters.Count);
         return 0;

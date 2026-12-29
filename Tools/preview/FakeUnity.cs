@@ -93,7 +93,7 @@ namespace UnityEngine
         public void SetAsLastSibling() { SetSiblingIndex(int.MaxValue); }
         public int GetSiblingIndex() => Parent.Kids.IndexOf(this);
         public void SetSiblingIndex(int i) { World.Alive(this); var k = Parent.Kids; k.Remove(this); k.Insert(Math.Min(i, k.Count), this); }
-        internal IEnumerable<Transform> All() { yield return this; foreach (var k in Kids.ToArray()) foreach (var t in k.All()) yield return t; }
+        public IEnumerable<Transform> All() { yield return this; foreach (var k in Kids.ToArray()) foreach (var t in k.All()) yield return t; }
     }
 
     public sealed class RectTransform : Transform
