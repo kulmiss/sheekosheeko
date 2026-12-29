@@ -67,6 +67,13 @@ namespace Sheeko.EditorTools
 
         bool Unsaved => _text != _saved;
 
+        /// <summary>Unity calls this when the window closes and "Save" is chosen.</summary>
+        public override void SaveChanges()
+        {
+            Save();
+            if (!Unsaved) base.SaveChanges(); // a story with a problem cannot be saved yet, so the window stays
+        }
+
         // ---------- files
 
         ContentFiles OtherFiles()
@@ -159,6 +166,7 @@ namespace Sheeko.EditorTools
         /// <summary>Call after changing the story.</summary>
         void Changed()
         {
+            _timer = null; // it counts the words of the text as it was
             var before = _text;
             var after = StoryFile.Write(_story);
             if (after == before) { _problem = null; return; }
@@ -185,6 +193,8 @@ namespace Sheeko.EditorTools
 
         void OnGUI()
         {
+            hasUnsavedChanges = _story != null && Unsaved; // or closing the window would lose them without a question
+            saveChangesMessage = "This story has changes that are not saved.";
             if (_story == null)
             {
                 EditorGUILayout.HelpBox(_problem ?? "There is no story. Choose Sheeko > Set up project first.", MessageType.Warning);
