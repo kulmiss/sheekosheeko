@@ -234,5 +234,65 @@ namespace Sheeko.Core.Tests
             Assert.AreEqual("A", Json.Parse("\"\\u0041\""));
             Assert.AreEqual(12.0, Json.Parse("12"));
         }
+
+        [Test]
+        public void DeletingTheChildWhoPlaysPicksAnother()
+        {
+            var d = new SaveData();
+            var a = d.AddProfile("A", "word_geel", new string[0]);
+            var b = d.AddProfile("B", "word_geri", new string[0]);
+            var c = d.AddProfile("C", "word_ri", new string[0]);
+            d.ActiveId = b.Id;
+            d.Delete(c);
+            Assert.AreEqual(b.Id, d.ActiveId);
+            d.Delete(b);
+            Assert.AreEqual(a.Id, d.ActiveId);
+            d.Delete(a);
+            Assert.AreEqual(0, d.ActiveId);
+            Assert.IsNull(d.Active);
+        }
+
+        [Test]
+        public void ANewChildNeverGetsTheNumberOfAnother()
+        {
+            var d = new SaveData();
+            for (var i = 0; i < 3; i++) d.AddProfile("A", "word_geel", new string[0]);
+            var text = SaveFormat.Write(d).Replace("\"nextId\":4", "\"nextId\":1");
+            StringAssert.Contains("\"nextId\":1", text);
+            var read = SaveFormat.Read(text);
+            read.Delete(read.Profiles[0]);
+            Assert.AreEqual(4, read.AddProfile("D", "word_geel", new string[0]).Id);
+        }
+
+        [Test]
+        public void TracingDoesNotCountPointsFarFromTheFinger()
+        {
+            foreach (var letter in _pack.Letters)
+            {
+                var t = new LetterTracing(letter);
+                var line = t.Line;
+                for (var i = 1; i < line.Length; i++)
+                {
+                    if (line[i].DistanceTo(line[0]) < 40) continue;
+                    t.Move(line[i], line[i]); // the finger starts somewhere else on the line
+                    Assert.IsTrue(t.Stroke == 0 && t.At == 0, letter.Id + " point " + i);
+                }
+            }
+        }
+
+        [Test]
+        public void LettersFitTheirPaper()
+        {
+            foreach (var letter in _pack.Letters)
+            {
+                Assert.AreEqual(letter.Text.Length == 1 ? 100 : 182, letter.Width, letter.Id);
+                foreach (var line in letter.Strokes)
+                    for (var i = 0; i < line.Length; i++)
+                    {
+                        Assert.IsTrue(line[i].X >= 0 && line[i].X <= letter.Width && line[i].Y >= 0 && line[i].Y <= LetterShapes.Height, letter.Id);
+                        if (i > 0) Assert.Less(line[i].DistanceTo(line[i - 1]), LetterShapes.Spacing * 1.5f, letter.Id);
+                    }
+            }
+        }
     }
 }
