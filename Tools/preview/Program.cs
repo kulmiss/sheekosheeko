@@ -304,6 +304,37 @@ static class Program
         Start(save, true); Tour("a-", true);
         Start(save, true, 2400, 1080, new Rect(110, 48, 2290, 1032)); Tour("b-phone-", false);
         Start(save, true, 2048, 1536); Tour("c-tablet-", false);
+        // long names, three children, a full camp and no English, on screens of unusual shapes
+        foreach (var (p, w, h) in new[] { ("d-square-", 1080, 1080), ("e-wide-", 2640, 1080), ("f-tall-", 1080, 2400) })
+        {
+            Start(save, true, w, h);
+            Tap("start"); Wait(1);
+            foreach (var letter in "WMO")
+            {
+                Tap("Add"); Wait(1);
+                for (var i = 0; i < 13; i++) Tap("key " + letter);
+                Shot(p + "make-" + letter);
+                Tap("icon_check"); Wait(1); Tap("icon_back"); Wait(1);
+            }
+            Shot(p + "profiles");
+            Tap("Child 0"); Wait(1);
+            _app.Save.Settings.EnglishHelp = false;
+            foreach (var s in _app.Content.Stickers) if (!_app.Child.Stickers.Contains(s.Id)) _app.Child.Stickers.Add(s.Id);
+            for (var i = 0; i < 4; i++) { _app.Child.Win(MemoryGame.Id); _app.Child.Win(ShadowGame.Id); _app.Child.Win(SpellGame.Id); }
+            _app.Child.Win(MemoryGame.Id); _app.Child.Win(ShadowGame.Id); _app.Child.Win(SpellGame.Id);
+            foreach (var w2 in _app.Content.GameWords.Take(6)) { _app.Review.Answer(_app.Child, w2.Id, false); }
+            Shot(p + "home");
+            Tap("camp"); Wait(1);
+            for (var i = 0; i < _app.Child.Stickers.Count; i++) { if (i % 11 == 0 && i > 0) { Tap("Later"); Wait(0.2f); } Tap("slot " + i); }
+            Wait(1); Shot(p + "camp-full"); Tap("icon_home"); Wait(1);
+            Tap("stories"); Wait(1); Shot(p + "stories"); Tap("icon_next"); Wait(1); Tap("diin_iyo_dayax"); Wait(1); Tap("reply"); Wait(1);
+            for (var i = 0; i < 4; i++) { Tap("icon_next"); Wait(1.2f); }
+            Shot(p + "story"); Tap("icon_home"); Wait(1); Tap("icon_home"); Wait(1);
+            Tap("words"); Wait(1); Shot(p + "words"); Tap("geel"); Wait(1); Shot(p + "word-large"); Tap("icon_x"); Tap("icon_home"); Wait(1);
+            Tap("games"); Wait(1); Shot(p + "games");
+            foreach (var g in new[] { "shadows", "sort", "memory", "caravan", "stars", "trace", "spell", "match" }) { Tap(g); Wait(g == "caravan" ? 5 : 1); Shot(p + g); Tap("icon_back"); Wait(1); }
+            Tap("icon_home"); Wait(1); Tap("icon_adult"); Wait(1); Shot(p + "gate"); SolveGate(); Wait(1); Shot(p + "parent");
+        }
         File.WriteAllText(Path.Combine(folder, "index.json"), JsonSerializer.Serialize(pages));
         foreach (var p in Debug.Problems) Console.WriteLine(p);
         Console.WriteLine(pages.Count + " screens");
