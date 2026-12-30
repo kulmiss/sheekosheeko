@@ -331,6 +331,37 @@ namespace Sheeko.Core.Tests
         }
 
         [Test]
+        public void ASlowSaveNeverReplacesANewerOne()
+        {
+            var place = Path.Combine(Path.GetTempPath(), "sheeko-guard-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var store = new SaveStore(place);
+                var d = new SaveData();
+                d.AddProfile("Old", "word_geel", new string[0]);
+                var slow = store.Prepare(d);
+                d.Delete(d.Profiles[0]);
+                Assert.IsTrue(store.SaveAndForgetOldCopies(d));
+                Assert.IsTrue(slow());
+                Assert.IsEmpty(new SaveStore(place).Load(out _).Profiles, "a deleted child came back");
+                Assert.AreEqual(1, Directory.GetFiles(place).Length);
+
+                var child = d.AddProfile("New", "word_geel", new string[0]);
+                var threads = new List<System.Threading.Tasks.Task>();
+                for (var n = 1; n <= 200; n++)
+                {
+                    child.Word("geel").Seen = n;
+                    var write = store.Prepare(d);
+                    threads.Add(System.Threading.Tasks.Task.Run(write));
+                    if (n % 40 == 0) Assert.IsTrue(store.Save(d));
+                }
+                System.Threading.Tasks.Task.WaitAll(threads.ToArray());
+                Assert.AreEqual(200, new SaveStore(place).Load(out _).Profiles[0].Word("geel").Seen);
+            }
+            finally { if (Directory.Exists(place)) Directory.Delete(place, true); }
+        }
+
+        [Test]
         public void WordsPlayedWithTheClockAheadComeBackSoon()
         {
             var early = new HashSet<string>();

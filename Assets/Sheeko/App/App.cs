@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using Sheeko.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -20,6 +21,8 @@ namespace Sheeko.App
 
         SaveStore _store;
         float _saveIn = -1;
+        static class Background { public const int Idle = 0, Writing = 1, Failed = 2; }
+        volatile int _background; // changed by the thread that writes
         bool _phoneWantsLess, _forgetOldCopies;
         GameScreen _screen;
         Action _open;
@@ -141,8 +144,9 @@ namespace Sheeko.App
             if (_saveIn >= 0)
             {
                 _saveIn -= Time.unscaledDeltaTime;
-                if (_saveIn < 0) SaveNow();
+                if (_saveIn < 0) SaveInBackground();
             }
+            if (_background == Background.Failed) TryAgain();
             if (BackPressed() && _screen != null && !ChangingScreen) _screen.Leave();
         }
 
@@ -169,10 +173,29 @@ namespace Sheeko.App
         void SaveNow()
         {
             _saveIn = -1;
+            _background = Background.Idle; // whatever is still being written is older than this
             var saved = _forgetOldCopies ? _store.SaveAndForgetOldCopies(Save) : _store.Save(Save);
-            if (saved) { _forgetOldCopies = false; return; }
-            _saveIn = SaveAgain; // the phone may be full for a moment only, and the child may change nothing more
+            if (saved) _forgetOldCopies = false; else TryAgain();
+        }
+
+        void TryAgain()
+        {
+            _background = Background.Idle;
+            if (_saveIn < 0) _saveIn = SaveAgain; // the phone may be full for a moment only, and the child may change nothing more
             Debug.LogWarning("Could not save: " + _store.LastProblem);
+        }
+
+        // waiting for the disk of a slow phone would stop the picture for a moment, right under the child's finger
+        void SaveInBackground()
+        {
+            if (_forgetOldCopies || _background == Background.Writing) { SaveNow(); return; }
+            var write = _store.Prepare(Save);
+            _background = Background.Writing;
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                var saved = write();
+                Interlocked.CompareExchange(ref _background, saved ? Background.Idle : Background.Failed, Background.Writing);
+            });
         }
 
         public void AddChild(string nickname, string avatar)
@@ -196,8 +219,10 @@ namespace Sheeko.App
             SaveNow();
         }
 
-        void OnApplicationPause(bool paused) { if (paused && _saveIn >= 0) SaveNow(); }
-        void OnApplicationQuit() { if (_saveIn >= 0) SaveNow(); }
+        void OnApplicationPause(bool paused) { if (paused) SaveIfNeeded(); }
+        void OnApplicationQuit() { SaveIfNeeded(); }
+        // the system may stop the app at any moment now, so this waits until everything is on the disk
+        void SaveIfNeeded() { if (_saveIn >= 0 || _background != Background.Idle) SaveNow(); }
 
         public void ToggleSound()
         {
