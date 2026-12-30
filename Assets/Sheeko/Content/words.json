@@ -76,7 +76,7 @@
     {"id": "aqal", "so": "aqal", "en": "Somali house", "category": "home", "art": "aqal", "audio": "word_aqal", "react": "hop", "inGames": true, "review": "NEEDS NATIVE REVIEW"},
     {"id": "nal", "so": "nal", "en": "lamp", "category": "home", "art": "lamp", "audio": "word_nal", "react": "glow", "inGames": true, "review": "NEEDS NATIVE REVIEW"},
     {"id": "fure", "so": "fure", "en": "key", "category": "home", "art": "word_fure", "audio": "word_fure", "react": "spin", "inGames": true, "review": "NEEDS NATIVE REVIEW"},
-    {"id": "albaab", "so": "albaab", "en": "door", "category": "home", "art": "word_albaab", "audio": "word_albaab", "react": "wave", "inGames": true, "review": "NEEDS NATIVE REVIEW"},
+    {"id": "albaab", "so": "albaab", "en": "door", "category": "home", "art": "word_albaab", "audio": "word_albaab", "react": "wave", "look": "dress", "inGames": true, "review": "NEEDS NATIVE REVIEW"},
     {"id": "kursi", "so": "kursi", "en": "chair", "category": "home", "art": "word_kursi", "audio": "word_kursi", "react": "hop", "inGames": true, "review": "NEEDS NATIVE REVIEW"},
     {"id": "miis", "so": "miis", "en": "table", "category": "home", "art": "word_miis", "audio": "word_miis", "react": "hop", "inGames": true, "review": "NEEDS NATIVE REVIEW"},
     {"id": "sariir", "so": "sariir", "en": "bed", "category": "home", "art": "word_sariir", "audio": "word_sariir", "react": "wave", "inGames": true, "review": "NEEDS NATIVE REVIEW"},
