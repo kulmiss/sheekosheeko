@@ -227,7 +227,8 @@ namespace Sheeko.EditorTools
             EditorUserBuildSettings.buildAppBundle = bundle;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { ScenePath }, locationPathName = path, target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android, options = BuildOptions.None
+                scenes = new[] { ScenePath }, locationPathName = path, target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android,
+                options = BuildOptions.CompressWithLz4HC // the phone unpacks it much faster than the usual zip, so the app starts sooner
             });
             if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException(path + " was not built: " + report.summary.result);
             Debug.Log("Sheeko: built " + path + " (" + new FileInfo(path).Length / 1048576f + " MB)");
