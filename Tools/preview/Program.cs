@@ -503,6 +503,26 @@ static class Program
             _ => true
         };
         if (!ok) throw new Exception("The game does not go on");
+        // what the child sees must be what the game remembers
+        object Of(object o, string n) => o.GetType().GetField(n, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).GetValue(o);
+        if (Now is MemoryScreen)
+        {
+            var faces = ((System.Collections.IEnumerable)Field("_faces")).Cast<object>().ToArray();
+            var cards = ((MemoryGame)Field("_game")).Cards;
+            for (var i = 0; i < faces.Length; i++)
+                if (((GameObject)Of(faces[i], "Front")).activeSelf != cards[i].Up || ((GameObject)Of(faces[i], "Back")).activeSelf == cards[i].Up || (cards[i].Up && !cards[i].Done && cards.Count(c => c.Up && !c.Done) > 1)) throw new Exception("Card " + i + " shows the wrong side");
+        }
+        if (Now is CampScreen)
+        {
+            var pieces = ((System.Collections.IEnumerable)Field("_pieces")).Cast<object>().ToArray();
+            var camp = _app.Child.Camp;
+            if (pieces.Length != camp.Count) throw new Exception(pieces.Length + " stickers are shown, and " + camp.Count + " are in the camp");
+            foreach (var q in pieces)
+            {
+                var item = (CampItem)Of(q, "Item"); var half = ((Sticker)Of(q, "Sticker")).Size / 2; var at = ((RectTransform)Of(q, "Rect")).anchoredPosition + new Vector2(-half, half);
+                if (!camp.Contains(item) || Math.Abs(at.x - item.X) > 0.1f || Math.Abs(-at.y - item.Y) > 0.1f) throw new Exception("The sticker " + item.Sticker + " is shown in the wrong place: " + at.x + " " + at.y + " and " + item.X + " " + item.Y);
+            }
+        }
         // every piece that is still to be placed must be where it can be seen and touched
         if (Now is DragScreen)
         {
@@ -578,7 +598,7 @@ static class Program
                     case 6: AudioSettings.Change(); break;
                     case 7: World.Down(2, new Vector2(random.Next(UnityEngine.Screen.width), random.Next(UnityEngine.Screen.height))); break; // a hand rests on the screen for a while
                     case 8: World.Up(2, new Vector2(random.Next(UnityEngine.Screen.width), random.Next(UnityEngine.Screen.height))); break;
-                    case 9: case 10: case 11: Wait(9); NotStuck(); break;
+                    case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: Wait(9); NotStuck(); break;
                     case 4: _app.Save.Settings.LessMovement ^= true; _app.Save.Settings.EnglishHelp ^= true; _app.SaveSoon(); break;
                 }
                 if (Debug.Problems.Count > 0) throw new Exception(Debug.Problems[0]);
