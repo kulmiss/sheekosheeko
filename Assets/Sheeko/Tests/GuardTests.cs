@@ -362,6 +362,28 @@ namespace Sheeko.Core.Tests
         }
 
         [Test]
+        public void AMissedWordIsAskedAgainInTheNextGame()
+        {
+            foreach (var w in _pack.GameWords) _review.Meet(_child, w.Id);
+            var g = new WordGame(_child, Picker(1), _review);
+            var missed = g.NextRound().Target;
+            g.Choose(g.Round.Options.First(w => w != missed).Id);
+            g.Choose(missed.Id);
+            while (!g.Finished) g.Choose(g.NextRound().Target.Id);
+            for (var seed = 0; seed < 30; seed++)
+            {
+                CollectionAssert.Contains(Picker(seed).Targets(_child, 5), missed);
+                CollectionAssert.DoesNotContain(new MemoryGame(TestCopy(), Picker(seed), _review).Cards.Select(c => c.Word), missed, "it was in a game today, and this one cannot show that it is known");
+            }
+            Profile TestCopy()
+            {
+                var d = new SaveData();
+                d.Profiles.Add(_child);
+                return SaveFormat.Read(SaveFormat.Write(d)).Profiles[0];
+            }
+        }
+
+        [Test]
         public void WordsPlayedWithTheClockAheadComeBackSoon()
         {
             var early = new HashSet<string>();
