@@ -73,9 +73,27 @@ namespace Sheeko.Core
                         // the text panel covers the stage from y = 548
                         if (o.X < 0 || o.Y < 0 || o.X + o.Width > 1280 || o.Y + o.Height * 0.6f > 548) Add(IssueKind.Error, at, o.Word.Id + " is off the page or behind the text");
                     }
+                    var over = CoversStar(page);
+                    if (over != null) Add(IssueKind.Warning, at, "a touch on the star reaches " + over.Word.Id + " instead of " + page.Star);
                 }
             }
             return issues;
+        }
+
+        /// <summary>A later picture that would catch a finger on the star, or null. A small child touches the star itself.</summary>
+        static PageObject CoversStar(StoryPage page)
+        {
+            const float half = 12, edge = 10; // most of the star, and how far around a picture a touch still counts
+            var star = page.Objects.FindIndex(o => o.Word.Id == page.Star);
+            if (star < 0) return null;
+            var s = page.Objects[star];
+            float x = s.X + s.Width * page.StarX, y = s.Y + s.Height * page.StarY;
+            for (var i = star + 1; i < page.Objects.Count; i++)
+            {
+                var o = page.Objects[i];
+                if (o.Word.Id != page.Star && o.X - edge < x + half && x - half < o.X + o.Width + edge && o.Y - edge < y + half && y - half < o.Y + o.Height + edge) return o;
+            }
+            return null;
         }
 
         // Somali is written without p, v and z

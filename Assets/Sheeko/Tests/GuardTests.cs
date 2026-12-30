@@ -182,7 +182,7 @@ namespace Sheeko.Core.Tests
         {
             List<Issue> Run(Func<string, bool> art = null, Func<string, bool> audio = null) => ContentCheck.Run(_pack, art ?? (_ => true), audio ?? (_ => true));
             bool Finds(List<Issue> found, IssueKind kind, string where, string what) => found.Any(i => i.Kind == kind && i.Where.Contains(where) && i.What.Contains(what));
-            CollectionAssert.IsEmpty(Run().Where(i => i.Kind == IssueKind.Error));
+            CollectionAssert.IsEmpty(Run().Where(i => i.Kind == IssueKind.Error || i.What.Contains("star")));
             Assert.IsTrue(Finds(Run(a => a != "word_geel"), IssueKind.Error, "word geel", "missing picture"));
             Assert.IsTrue(Finds(Run(null, a => false), IssueKind.Warning, "word geel", "no recording"));
             Assert.IsFalse(Run().Any(i => i.What.Contains("no recording")));
@@ -196,6 +196,13 @@ namespace Sheeko.Core.Tests
             o.X = -1; Assert.IsTrue(Finds(Run(), IssueKind.Error, where, "off the page")); o.X = x;
             o.Y = -1; Assert.IsTrue(Finds(Run(), IssueKind.Error, where, "off the page")); o.Y = 500; Assert.IsTrue(Finds(Run(), IssueKind.Error, where, "off the page")); o.Y = y;
             o.Width = 90; Assert.IsTrue(Finds(Run(), IssueKind.Error, where, "too small")); o.Width = w;
+            var starred = _pack.Stories.SelectMany(s => s.Pages.Select((p, i) => (p, at: "story " + s.Id + " page " + (i + 1)))).First(q => q.p.Star != null && q.p.Objects[0].Word.Id == q.p.Star && q.p.Objects.Count > 1);
+            var last = starred.p.Objects[starred.p.Objects.Count - 1];
+            var first = starred.p.Objects[0];
+            var (lx, ly) = (last.X, last.Y);
+            last.X = first.X + first.Width * starred.p.StarX - 40; last.Y = first.Y + first.Height * starred.p.StarY - 40;
+            Assert.IsTrue(Finds(Run(), IssueKind.Warning, starred.at, "a touch on the star"));
+            last.X = lx; last.Y = ly;
             foreach (var odd in new[] { "pan", "vaan", "zan", "ñan" })
             {
                 page.Somali = odd;
