@@ -470,7 +470,7 @@ static class Program
         var most = 0;
         // things made on a screen and never removed would slow the app down after a long time
         var made = new Dictionary<string, int>();
-        Start(save, true);
+        Start(save, Environment.GetEnvironmentVariable("SHEEKO_KEEP") == null); // or go on with the children of the last run
         for (var n = 0; n < taps; n++)
         {
             try
