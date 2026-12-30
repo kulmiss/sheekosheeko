@@ -433,8 +433,51 @@ static class Program
         var last = _app.Content.Stories.Last();
         Tap("icon_next"); Wait(0.5f); Tap(last.Id); Wait(0.5f); Tap("reply"); Wait(1); Tap("icon_home"); Wait(0.5f);
         Middle(last.Id); // the shelf opens where that story stands
+        Buttons();
         Console.WriteLine("Every finished game gives its sticker, at every size.");
         return 0;
+    }
+
+    /// <summary>Names, music, saving and wrong pieces do what the child or the parent expects.</summary>
+    static void Buttons()
+    {
+        void Must(bool ok, string what) { if (!ok) throw new Exception(what + " (on " + Now.GetType().Name + ")"); if (Debug.Problems.Count > 0) throw new Exception(Debug.Problems[0]); }
+        object Field(object o, string n) { for (var t = o.GetType(); t != null; t = t.BaseType) { var f = t.GetField(n, BindingFlags.Instance | BindingFlags.NonPublic); if (f != null) return f.GetValue(o); } throw new Exception("No field " + n); }
+        var save = Path.Combine(Path.GetTempPath(), "sheeko-check-2");
+        Start(save, true);
+        var music = (AudioSource)Field(_app.Sound, "_music");
+        Must(music.isPlaying && AudioListener.volume == 1, "The music does not play");
+        Tap("icon_sound"); Must(!music.isPlaying && AudioListener.volume == 0, "The sound button does not silence the app");
+        AudioSettings.Change(); Must(!music.isPlaying, "New headphones start the music although the sound is off");
+        Tap("icon_sound"); Must(music.isPlaying && AudioListener.volume == 1, "The sound does not come back");
+        _app.Save.Settings.Music = false; _app.Sound.Apply(_app.Save.Settings); Must(!music.isPlaying && AudioListener.volume == 1, "The music cannot be turned off alone");
+        _app.Save.Settings.Music = true; _app.Sound.Apply(_app.Save.Settings);
+
+        Tap("start"); Wait(0.5f); Tap("Add"); Wait(0.5f);
+        Tap("key rub"); // nothing to rub out yet
+        foreach (var c in "HODX") Tap("key " + c);
+        Tap("key rub"); foreach (var c in "AN") Tap("key " + c);
+        Tap("icon_check"); Wait(0.5f);
+        Must(_app.Save.Profiles.Count == 1 && _app.Child.Nickname == "Hodan", "The name became \"" + _app.Child.Nickname + "\"");
+        Call("OnApplicationPause", true);
+        Start(save, false);
+        Must(_app.Save.Profiles.Count == 1 && _app.Child.Nickname == "Hodan", "The new child was not saved when the app was left");
+
+        Tap("start"); Wait(0.5f);
+        if (Now is ProfilesScreen) { Tap("Child 0"); Wait(0.5f); }
+        Tap("games"); Wait(0.5f); Tap("sort"); Wait(0.6f);
+        // a picture in the wrong basket goes back to where it was
+        var sort = (SortGame)Field(Now, "_game");
+        var places = (Vector2[])Field(Now, "_places");
+        var w = sort.Pictures[0];
+        var home = Middle(w.Id);
+        var wrong = sort.Baskets[0].Id == w.Category ? 1 : 0;
+        Drag(home, Stage(places[wrong].x, places[wrong].y), 6); Wait(1);
+        var back = Middle(w.Id);
+        Must(!sort.Placed(w) && Math.Abs(back.x - home.x) < 2 && Math.Abs(back.y - home.y) < 2, "A wrong piece does not go back");
+        // a piece that is only tapped stays where it is
+        World.Down(0, home); World.Frame(1 / 60f); World.Up(0, home); Wait(1); back = Middle(w.Id);
+        Must(!sort.Placed(w) && Math.Abs(back.x - home.x) < 2, "A tapped piece moved away");
     }
 
     /// <summary>After some quiet seconds every game must wait for the child, or have gone on to the reward.</summary>
