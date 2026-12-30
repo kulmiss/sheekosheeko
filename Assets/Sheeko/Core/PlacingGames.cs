@@ -21,7 +21,7 @@ namespace Sheeko.Core
             _profile = profile;
             _picker = picker;
             _size = PicturesAtSize[profile.SizeOf(Id)];
-            var words = picker.Targets(profile, Rounds * _size, Clear(picker, content));
+            var words = picker.Targets(profile, Rounds * _size, Clear(picker, content), WordPicker.ByEye);
             if (words.Count < Rounds * _size) throw new DataException("The shadow game needs " + Rounds * _size + " pictures with a clear shape.");
             foreach (var w in words) review.Play(profile, w.Id);
             _words = new Queue<Word>(words);
@@ -124,8 +124,8 @@ namespace Sheeko.Core
             var first = Fewest + _random.Next(Things - 2 * Fewest + 1);
             Pictures.Clear();
             // the picture on the basket is not one of the things to sort, and nothing may fit in both
-            Pictures.AddRange(_picker.Targets(_profile, first, w => w.Category == a.Id && w.Art != a.Art && w.NotWith != b.Id));
-            Pictures.AddRange(_picker.Targets(_profile, Things - first, w => w.Category == b.Id && w.Art != b.Art && w.NotWith != a.Id));
+            Pictures.AddRange(_picker.Targets(_profile, first, w => w.Category == a.Id && w.Art != a.Art && w.NotWith != b.Id, WordPicker.ByEye));
+            Pictures.AddRange(_picker.Targets(_profile, Things - first, w => w.Category == b.Id && w.Art != b.Art && w.NotWith != a.Id, WordPicker.ByEye));
             _picker.Shuffle(Pictures);
             foreach (var w in Pictures) _review.Play(_profile, w.Id);
         }

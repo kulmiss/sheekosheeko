@@ -23,7 +23,7 @@ namespace Sheeko.Core
             _helped = helped;
             _profile = profile;
             _review = review;
-            Pictures = picker.Targets(profile, Pairs);
+            Pictures = picker.Targets(profile, Pairs, null, helped ? WordPicker.ByEye : null);
             Names = new List<Word>(Pictures);
             for (var i = Names.Count - 1; i > 0; i--)
             {

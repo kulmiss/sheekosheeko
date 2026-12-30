@@ -25,7 +25,7 @@ namespace Sheeko.Core
         public MemoryGame(Profile profile, WordPicker picker, SpacedReview review)
         {
             _profile = profile;
-            foreach (var w in picker.Targets(profile, PairsAtSize[profile.SizeOf(Id)]))
+            foreach (var w in picker.Targets(profile, PairsAtSize[profile.SizeOf(Id)], null, WordPicker.ByEye))
             {
                 Cards.Add(new Slot { Word = w });
                 Cards.Add(new Slot { Word = w });

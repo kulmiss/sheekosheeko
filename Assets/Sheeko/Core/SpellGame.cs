@@ -32,7 +32,7 @@ namespace Sheeko.Core
             _random = random;
             _size = profile.SizeOf(Id);
             foreach (var l in content.Letters) _alphabet.Add(l.Text);
-            _words = picker.Targets(profile, WordsPerGame, w => Split(w.Somali).Count <= MostLetters[_size]);
+            _words = picker.Targets(profile, WordsPerGame, w => Split(w.Somali).Count <= MostLetters[_size], WordPicker.ByEye);
             if (_words.Count == 0) throw new DataException("There are no words short enough to build.");
             Deal();
         }

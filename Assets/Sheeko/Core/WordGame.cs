@@ -41,7 +41,7 @@ namespace Sheeko.Core
             _profile = profile;
             _picker = picker;
             _review = review;
-            _targets = picker.Targets(profile, Questions);
+            _targets = picker.Targets(profile, Questions, null, silent == null ? null : new Predicate<Word>(w => !silent(w)));
             if (_targets.Count == 0) throw new DataException("There are no words to play with.");
         }
 

@@ -14,7 +14,7 @@ namespace Sheeko.App
     /// <summary>Starts the app, owns the shared parts and switches screens. It is the only script in the scene.</summary>
     public sealed class App : MonoBehaviour
     {
-        const float SaveDelay = 1.5f;
+        const float SaveDelay = 1.5f, SaveAgain = 20;
 
         [SerializeField] AssetLibrary assets;
 
@@ -170,8 +170,9 @@ namespace Sheeko.App
         {
             _saveIn = -1;
             var saved = _forgetOldCopies ? _store.SaveAndForgetOldCopies(Save) : _store.Save(Save);
-            if (saved) _forgetOldCopies = false; // otherwise the next save tries again
-            else Debug.LogWarning("Could not save: " + _store.LastProblem);
+            if (saved) { _forgetOldCopies = false; return; }
+            _saveIn = SaveAgain; // the phone may be full for a moment only, and the child may change nothing more
+            Debug.LogWarning("Could not save: " + _store.LastProblem);
         }
 
         public void AddChild(string nickname, string avatar)

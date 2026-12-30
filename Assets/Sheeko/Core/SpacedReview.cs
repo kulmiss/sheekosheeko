@@ -31,8 +31,8 @@ namespace Sheeko.Core
             profile.Word(wordId).Game = _clock.Today;
         }
 
-        /// <summary>How long ago the word was in a game. A day in the future, from a clock that was moved back, counts as today.</summary>
-        public int DaysSinceGame(WordRecord r) => Math.Max(0, _clock.Today - r.Game);
+        /// <summary>How long ago the word was in a game. A day in the future comes from a clock that was moved back, and the word must not wait for that day.</summary>
+        public int DaysSinceGame(WordRecord r) => r.Game > _clock.Today ? 9999 : (int)Math.Min(9999, (long)_clock.Today - r.Game);
 
         /// <summary>The result of one game question. firstTry is false when the child needed another go.</summary>
         public void Answer(Profile profile, string wordId, bool firstTry)

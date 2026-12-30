@@ -463,6 +463,15 @@ static class Program
         Start(save, false);
         Must(_app.Save.Profiles.Count == 1 && _app.Child.Nickname == "Hodan", "The new child was not saved when the app was left");
 
+        // the phone is full for a moment while something changes, and nothing changes after that
+        Directory.Move(Path.Combine(save, "save"), Path.Combine(save, "away"));
+        File.WriteAllText(Path.Combine(save, "save"), "");
+        _app.Child.Stickers.Add("malab"); _app.SaveSoon(); Wait(5);
+        File.Delete(Path.Combine(save, "save"));
+        Wait(30); Debug.Problems.Clear(); // the warning about it
+        Start(save, false);
+        Must(_app.Save.Profiles.Count == 1 && _app.Child.Stickers.Contains("malab"), "A failed save is not tried again");
+
         Tap("start"); Wait(0.5f);
         if (Now is ProfilesScreen) { Tap("Child 0"); Wait(0.5f); }
         Tap("games"); Wait(0.5f); Tap("sort"); Wait(0.6f);

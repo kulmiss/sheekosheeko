@@ -294,5 +294,113 @@ namespace Sheeko.Core.Tests
                     }
             }
         }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void WordsFromTheCaravanDoNotFillAllTheOtherGames(bool right)
+        {
+            // the child plays the caravan now and then at first, and only the memory game for two months after that
+            for (var n = 0; n < 8; n++)
+            {
+                var g = new WordGame(_child, Picker(n), _review);
+                while (!g.Finished)
+                {
+                    var round = g.NextRound();
+                    if (!right) g.Choose(round.Options.First(o => o != round.Target).Id);
+                    g.Choose(round.Target.Id);
+                }
+                _clock.Today++;
+            }
+            var asked = new HashSet<string>(_child.Words.Keys);
+            var known = new Dictionary<string, int>();
+            for (var day = 0; day < 60; day++, _clock.Today++)
+                for (var n = 0; n < 3; n++)
+                    foreach (var w in new MemoryGame(_child, Picker(1000 + day * 3 + n), _review).Cards.Select(c => c.Word).Distinct())
+                        known[w.Id] = known.TryGetValue(w.Id, out var v) ? v + 1 : 1;
+            var others = _pack.GameWords.Where(w => !asked.Contains(w.Id)).ToList();
+            TestContext.WriteLine("asked " + asked.Count + ", words seen " + known.Count + ", most " + known.Values.Max() + ", others fewest " + others.Min(w => known.TryGetValue(w.Id, out var v) ? v : 0));
+            Assert.GreaterOrEqual(others.Min(w => known.TryGetValue(w.Id, out var v) ? v : 0), 2);
+            Assert.LessOrEqual(known.Values.Max(), 60);
+        }
+
+        [Test]
+        public void WordsPlayedWithTheClockAheadComeBackSoon()
+        {
+            var early = new HashSet<string>();
+            _clock.Today += 400; // the phone had the wrong year for one afternoon
+            for (var n = 0; n < 6; n++) foreach (var c in new MemoryGame(_child, Picker(n), _review).Cards) early.Add(c.Word.Id);
+            _clock.Today -= 400;
+            var later = new HashSet<string>();
+            for (var n = 0; n < 90; n++) { foreach (var c in new MemoryGame(_child, Picker(100 + n), _review).Cards) later.Add(c.Word.Id); if (n % 3 == 2) _clock.Today++; }
+            CollectionAssert.IsSubsetOf(early, later);
+        }
+
+        /// <summary>Whatever a child plays, and however often it is wrong, every word must keep coming up. Each game is played for 80 days after 20 days of another one.</summary>
+        [Test]
+        public void NoWayOfPlayingKeepsWordsAway()
+        {
+            var ways = new[] { "ear right", "ear wrong", "ear mixed", "eye wrong", "eye mixed", "match", "match by eye", "memory", "spell", "stories" };
+            foreach (var before in ways)
+                foreach (var after in ways.Take(9))
+                {
+                    SetUp();
+                    var random = new Random(5);
+                    var picker = new WordPicker(_pack, _review, random);
+                    for (var n = 0; n < 40; n++) { PlayOnce(before, picker, random); _clock.Today += n % 2; }
+                    var times = _pack.GameWords.ToDictionary(w => w.Id, w => 0);
+                    for (var n = 0; n < 240; n++) { foreach (var id in PlayOnce(after, picker, random)) times[id]++; if (n % 3 == 2) _clock.Today++; }
+                    var what = before + ", then " + after + ": ";
+                    Assert.GreaterOrEqual(times.Values.Min(), 1, what + times.OrderBy(t => t.Value).First().Key);
+                    Assert.LessOrEqual(times.Values.Max(), 60, what + times.OrderBy(t => t.Value).Last().Key);
+                }
+        }
+
+        IEnumerable<string> PlayOnce(string way, WordPicker picker, Random random)
+        {
+            switch (way)
+            {
+                case "match":
+                case "match by eye":
+                {
+                    var g = new MatchGame(_child, picker, _review, random, way != "match");
+                    foreach (var w in g.Pictures) { g.Pick(true, w.Id); g.Pick(false, w.Id); }
+                    return g.Pictures.Select(w => w.Id);
+                }
+                case "memory":
+                {
+                    var g = new MemoryGame(_child, picker, _review);
+                    var words = g.Cards.Select(c => c.Word).Distinct().ToList();
+                    foreach (var w in words) for (var i = 0; i < g.Cards.Count; i++) if (g.Cards[i].Word == w) g.Flip(i);
+                    return words.Select(w => w.Id);
+                }
+                case "spell":
+                {
+                    var g = new SpellGame(_pack, _child, picker, _review, random);
+                    var words = new List<string>();
+                    do { words.Add(g.Word.Id); for (var i = 0; i < g.Letters.Count; i++) g.Place(g.Letters[i], i); } while (g.Next());
+                    return words;
+                }
+                case "stories":
+                {
+                    var story = _pack.Stories[random.Next(_pack.Stories.Count)];
+                    foreach (var o in story.Pages.SelectMany(p => p.Objects)) _review.Meet(_child, o.Word.Id);
+                    _child.Story(story.Id).Finished++;
+                    return new string[0];
+                }
+                default:
+                {
+                    var g = new WordGame(_child, picker, _review, null, way.StartsWith("eye") ? (Predicate<Word>)(w => true) : null);
+                    var words = new List<string>();
+                    while (!g.Finished)
+                    {
+                        var r = g.NextRound();
+                        words.Add(r.Target.Id);
+                        if (way.EndsWith("wrong") || (way.EndsWith("mixed") && random.Next(3) == 0)) g.Choose(r.Options.First(w => w != r.Target).Id);
+                        g.Choose(r.Target.Id);
+                    }
+                    return words;
+                }
+            }
+        }
     }
 }
